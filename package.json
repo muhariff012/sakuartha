@@ -24,7 +24,7 @@
   "devDependencies": {
     "@sparticuz/chromium": "158.0.0",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
-    "@tauri-apps/cli": "2.13.0",
+    "@tauri-apps/cli": "2.13.1",
     "puppeteer-core": "25.19.0",
     "svelte": "5.60.1",
     "vite": "8.4.1"
