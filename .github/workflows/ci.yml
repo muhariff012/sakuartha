@@ -1,0 +1,61 @@
+name: CI
+permissions:
+  contents: read
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rust:
+    name: Uji inti data (SQLite sungguhan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: src-tauri }
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml -p keuangan-core
+  frontend:
+    name: Frontend (build dan audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts          # skrip instalasi paket pihak ketiga tidak dijalankan
+      - run: npm audit --audit-level=high
+      - run: npm run build
+  linux-desktop:
+    name: Desktop Linux (kompilasi Tauri)
+    runs-on: ubuntu-22.04   # sama dengan linux-build.yml agar kegagalan rilis ketahuan lebih awal
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - name: Dependensi sistem Tauri v2 (WebKitGTK 4.1)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: src-tauri }
+      - run: npm ci --ignore-scripts
+      - run: npm run build        # dist/ harus ada sebelum tauri-build memeriksa frontendDist
+      - run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+  supply-chain:
+    name: Audit dependensi Rust (cargo-deny)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with: { manifest-path: src-tauri/Cargo.toml, command: check }
