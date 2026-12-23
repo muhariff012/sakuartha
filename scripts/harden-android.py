@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Mengeraskan proyek Android hasil `tauri android init`. Idempoten. Dijalankan otomatis oleh workflow rilis.
+ - hapus izin INTERNET (aplikasi 100% offline); varian debug mendapat overlay sendiri
+ - hapus dukungan Android TV; allowBackup="false"; rilis: cleartext ditolak + hanya CA sistem; FLAG_SECURE
+ - persempit FileProvider (template membuka SELURUH penyimpanan eksternal dan cache)"""
+import re, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+A = ROOT / "src-tauri/gen/android/app/src"
+MAIN = A / "main/AndroidManifest.xml"
+if not MAIN.exists(): sys.exit("Manifest tidak ditemukan. Jalankan dulu: npm run tauri android init")
+def write(p, t): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t)
+m = MAIN.read_text()
+m = re.sub(r'[ \t]*<uses-permission android:name="android\.permission\.INTERNET" />\n\n?', "", m)
+m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<uses-feature android:name="android\.software\.leanback"[^>]*/>\n\n?', "", m)
+m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<category android:name="android\.intent\.category\.LEANBACK_LAUNCHER" />\n', "", m)
+if "android:allowBackup" not in m: m = m.replace("<application\n", '<application\n        android:allowBackup="false"\n', 1)
+write(MAIN, m)
+write(A / "debug/AndroidManifest.xml", '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>\n')
+write(A / "release/AndroidManifest.xml", '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application android:networkSecurityConfig="@xml/network_security_config" />\n</manifest>\n')
+write(A / "release/res/xml/network_security_config.xml", '<?xml version="1.0" encoding="utf-8"?>\n<network-security-config>\n    <base-config cleartextTrafficPermitted="false"><trust-anchors><certificates src="system" /></trust-anchors></base-config>\n</network-security-config>\n')
+write(A / "main/res/xml/file_paths.xml", '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <cache-path name="shared_cache" path="shared/" />\n</paths>\n')
+act = next((A / "main/java").rglob("MainActivity.kt")); s = act.read_text()
+if "FLAG_SECURE" not in s:
+    s = s.replace("import android.os.Bundle\n", "import android.os.Bundle\nimport android.view.WindowManager\n")
+    s = s.replace("    enableEdgeToEdge()\n", "    if (!BuildConfig.DEBUG) {\n      window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)\n    }\n    enableEdgeToEdge()\n", 1)
+    act.write_text(s)
+print("pengerasan Android selesai")
