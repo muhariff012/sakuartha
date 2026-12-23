@@ -1,0 +1,321 @@
+/* responsive.css — Jalur B: tampilan desktop vs Android/mobile + animasi perpindahan.
+   Dimuat terakhir (diimpor App.svelte) di atas tokens/base/components/app; hanya memakai token
+   yang ada (tokens.css berkas hasil generate, tidak diedit — nilai ditimpa di sini bila perlu).
+
+   Keputusan desain (skill UI UX Pro Max, pencarian "personal finance dashboard minimal",
+   variance 3 / motion 4 / density 7):
+   - Gaya Minimalism & Swiss + pola App Shell: grid tegas, ruang lega, kontras tinggi,
+     sidebar di desktop, bilah bawah (maks 5, ikon+label) di mobile.
+   - Warna: biru kepercayaan skill #1E40AF ≈ --color-accent yang ada (#5c6b66) dan hijau
+     laba untuk pemasukan; token lama dipertahankan karena kontrasnya sudah terverifikasi,
+     latar tidak putih murni. Tidak ada hex mentah baru di berkas ini.
+   - Tipografi: pasangan Caveat/Quicksand dari skill ditolak (tidak cocok keuangan dan
+     butuh jaringan); Inter lokal dipertahankan, angka tabular, basis 16px/1.5.
+   - Spacing density 7 (dashboard): skala 4/8/12/16/24/32 yang ada; desktop memakai
+     gutter 24px dan padding layar 32px.
+   - Target sentuh Android 48dp (<900px --touch dinaikkan 44 -> 48), jarak antar target >= 8px.
+   - Animasi: token durasi dibedakan per jarak/kompleksitas (180/240/280/320ms), masuk
+     melambat (deceleration + spring ringan), keluar ~65% durasi masuk, stagger grafik
+     35ms, hanya transform/opacity, hormati prefers-reduced-motion.
+
+   Breakpoint tunggal: <900px mobile/Android, >=900px desktop (termasuk tablet lebar).
+   Class platform di <body> (platform-android/desktop/web dari ui.svelte.js) hanya untuk
+   idiom platform, bukan pengganti breakpoint. */
+
+/* Shell setinggi viewport: tanpa ini #app setinggi konten dan navigasi bawah/FAB
+   terdorong ke bawah layar (isi yang menggulir adalah .screen, bukan halaman). */
+html, body, #app { height: 100%; }
+.app { height: 100dvh; }
+
+/* ---------- Token gerak & ukuran ---------- */
+:root {
+  --motion-fast: 180ms;   /* tekan, hover, indikator kecil */
+  --motion-base: 240ms;   /* perpindahan layar, toast, dialog */
+  --motion-sheet: 280ms;  /* sheet masuk (jarak terjauh) */
+  --motion-slow: 320ms;   /* progres, batang grafik */
+  --motion-exit: 190ms;   /* keluar sheet; dialog/toast 180ms di aturan masing-masing */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.22, 1.25, .36, 1); /* pegas ringan, pendekatan back.out skill */
+  --ease-in: cubic-bezier(.55, 0, 1, .45);
+  --slide: 18px;          /* jarak geser perpindahan layar */
+  --sidebar-w: 248px;
+  --content-wide: 1120px;
+}
+@media (max-width: 899.98px) {
+  :root { --touch: 48px; } /* Android 48dp: tombol, chip, segmented, ikon app-bar */
+}
+@media (min-width: 900px) {
+  :root { --slide: 12px; --screen-pad: 32px; }
+}
+@media (min-width: 1280px) {
+  :root { --sidebar-w: 264px; --content-wide: 1180px; }
+}
+
+/* ---------- Keyframes (transform/opacity saja) ---------- */
+@keyframes screen-in      { from { opacity: 0; transform: translateY(8px); } }
+@keyframes screen-in-fwd  { from { opacity: 0; transform: translateX(var(--slide)); } }
+@keyframes screen-in-back { from { opacity: 0; transform: translateX(calc(var(--slide) * -1)); } }
+@keyframes fade-in        { from { opacity: 0; } }
+@keyframes fade-out       { to { opacity: 0; } }
+@keyframes sheet-in       { from { opacity: 0; transform: translateY(48px); } }
+@keyframes sheet-out      { to { opacity: 0; transform: translateY(40px); } }
+@keyframes dialog-in      { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes dialog-out     { to { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes toast-in       { from { opacity: 0; transform: translateY(16px); } }
+@keyframes toast-out      { to { opacity: 0; transform: translateY(12px); } }
+@keyframes fab-in         { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+@keyframes pop            { from { transform: scale(.6); } }
+@keyframes bar-in         { from { transform: scaleY(0); } }
+
+/* ---------- Perpindahan layar ---------- */
+/* Layar di-remount per rute ({#key} di App.svelte); arah dari router.dir. */
+.app > .screen { animation: screen-in var(--motion-base) var(--ease-out); }
+.app[data-dir="1"] > .screen { animation-name: screen-in-fwd; }
+.app[data-dir="-1"] > .screen { animation-name: screen-in-back; }
+.app > .app-bar { animation: fade-in 200ms var(--ease-out); }
+.pin { animation: screen-in var(--motion-base) var(--ease-out); }
+
+/* Urutan visual mobile: app-bar, isi, navigasi bawah (DOM: navigasi dulu demi Tab keyboard). */
+.app > .app-bar { order: 1; }
+.app > .screen { order: 2; }
+.app > .bottom-nav { order: 3; }
+
+/* ---------- Mikro-interaksi: tekan & hover ---------- */
+.btn, .chip, .choice, .key, .calc__key, .fab, .nav-item, .segmented > button,
+.setting, .row, button.quota, .toast__action {
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+}
+.btn:active, .chip:active, .choice:active, .key:active, .calc__key:active,
+.segmented > button:active { transform: scale(.98); }
+.fab:active { transform: scale(.96); }
+button.row:active, a.row:active, .setting:active, button.quota:active { transform: scale(.995); }
+.nav-item:active .nav-item__icon { transform: scale(.9); }
+.nav-item__icon { transition: transform var(--motion-fast) var(--ease-spring); }
+.chip .icon { animation: pop var(--motion-fast) var(--ease-spring); }
+.pin__dot[data-filled] { animation: pop var(--motion-fast) var(--ease-spring); }
+.switch::after { transition: transform var(--motion-base) var(--ease-spring); }
+
+/* Progres bergerak dengan scaleX (bukan width); display:block memperbaiki batang
+   <span> di Rencana yang sebelumnya tidak punya kotak. */
+.progress__bar {
+  display: block; width: 100%; transform-origin: left center;
+  transform: scaleX(calc(min(var(--pct, 0), 100) / 100));
+  transition: transform var(--motion-slow) var(--ease-out);
+}
+/* Batang grafik tumbuh dari sumbu, stagger 35ms (delay dari Bars.svelte). */
+.bars rect { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-in var(--motion-slow) var(--ease-out) both; }
+
+/* Segmented: indikator aktif bergeser di belakang tombol. */
+.segmented { position: relative; }
+.segmented__indicator {
+  position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 8px) / var(--seg-n, 3));
+  transform: translateX(calc(var(--seg-i, 0) * 100%));
+  transition: transform var(--motion-base) var(--ease-spring);
+  border: 1px solid var(--color-border-input); border-radius: var(--radius-sm);
+  background: var(--color-surface); pointer-events: none;
+}
+.segmented > button { position: relative; z-index: 1; }
+.segmented > button[aria-pressed="true"], .segmented > button[aria-selected="true"] {
+  background: transparent; border-color: transparent;
+}
+
+/* Hover hanya untuk penunjuk halus (mouse/trackpad); sentuh tidak bergantung padanya. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .key:hover, .calc__key:hover { transform: translateY(-1px); }
+  .btn:active, .key:active, .calc__key:active { transform: translateY(0) scale(.98); }
+  .fab:hover { transform: translateY(-2px); }
+  .fab:active { transform: translateY(0) scale(.96); }
+  button.row:hover, a.row:hover, a.setting:hover, button.setting:hover, button.quota:hover { background: var(--color-surface-2); }
+  .chip:hover, .choice:hover { border-color: var(--color-accent); }
+  .nav-item:hover { color: var(--color-text); }
+  .nav-item:hover .nav-item__icon { transform: translateY(-1px); }
+  .nav-item[aria-current="page"]:hover { color: var(--color-accent); }
+}
+
+/* ---------- Navigasi mobile: bilah bawah + indikator bergeser ---------- */
+.nav-brand, .nav-catat, .nav-hint { display: none; } /* hanya sidebar desktop */
+.bottom-nav { display: block; }
+.nav-items {
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+}
+.nav-indicator {
+  position: absolute; top: 0; left: 0; width: 20%; height: 3px; z-index: 1;
+  transform: translateX(calc(var(--nav-i, 0) * 100%));
+  transition: transform 260ms var(--ease-spring); pointer-events: none;
+}
+.nav-indicator::after {
+  content: ""; position: absolute; top: 0; left: 50%; width: 32px; height: 3px;
+  margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--color-accent);
+}
+.nav-item[aria-current="page"]::before { display: none; } /* digantikan indikator bergeser */
+.nav-item:focus-visible { outline-offset: -2px; }
+@media (max-width: 899.98px) {
+  /* Sub-layar (tanpa data-nav) memakai tombol Kembali; navigasi bawah disembunyikan. */
+  .app[data-shell="main"]:not([data-nav]) > .bottom-nav { display: none; }
+  .fab { animation: fab-in 260ms var(--ease-spring) both; }
+}
+
+/* ---------- Sheet, dialog, toast: masuk & keluar ---------- */
+dialog.sheet[open] { animation: sheet-in var(--motion-sheet) var(--ease-out); }
+dialog.sheet.sheet--leaving { animation: sheet-out var(--motion-exit) var(--ease-in) both; }
+dialog::backdrop { animation: fade-in var(--motion-base) var(--ease-out); }
+dialog.sheet--leaving::backdrop, dialog.dialog--leaving::backdrop { animation: fade-out var(--motion-exit) var(--ease-in) both; }
+dialog.dialog[open] { animation: dialog-in var(--motion-base) var(--ease-spring); }
+dialog.dialog.dialog--leaving { animation: dialog-out var(--motion-fast) var(--ease-in) both; }
+.toast { animation: toast-in var(--motion-base) var(--ease-out) both; }
+.toast.toast--leaving { animation: toast-out var(--motion-fast) var(--ease-in) both; }
+
+/* ---------- Desktop >=900px: sidebar + konten lebar multi-kolom ---------- */
+@media (min-width: 900px) {
+  /* Shell utama: sidebar kiri tetap, app-bar + isi di kanan. Isi dibatasi --content-wide
+     lewat padding agar judul dan kartu sejajar di jendela sangat lebar. */
+  .app[data-shell="main"] {
+    display: grid; max-width: none; margin-inline: 0; padding-inline: 0; border-inline: 0;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app[data-shell="main"] > .bottom-nav { grid-column: 1; grid-row: 1 / -1; }
+  .app[data-shell="main"] > .app-bar { grid-column: 2; grid-row: 1; }
+  .app[data-shell="main"] > .screen { grid-column: 2; grid-row: 2; }
+  .app[data-shell="main"] > .app-bar,
+  .app[data-shell="main"] > .screen {
+    padding-inline: max(var(--screen-pad), calc((100% - var(--content-wide)) / 2));
+  }
+  .app[data-shell="main"] > .app-bar {
+    min-height: 64px; padding-top: 0; border-bottom: 1px solid var(--color-border);
+  }
+  .app-bar--back { padding-left: max(var(--space-16), calc((100% - var(--content-wide)) / 2 - var(--space-16))); }
+  .app[data-shell="main"] > .screen { padding-top: var(--space-24); padding-bottom: var(--space-48); }
+
+  /* Layar polos (kunci PIN, onboarding, galat): kolom tengah sempit, bukan grid lebar. */
+  .app[data-shell="plain"] { max-width: 640px; }
+  .pin {
+    width: min(420px, 100%); margin-inline: auto; padding: var(--space-32);
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface);
+  }
+
+  /* Sidebar: merek, tombol Catat (pengganti FAB), menu berlabel, petunjuk shortcut. */
+  .bottom-nav {
+    display: flex; flex-direction: column; gap: var(--space-16); overflow-y: auto;
+    padding: var(--space-24) var(--space-16) calc(var(--space-16) + var(--inset-bottom));
+    border-top: 0; border-right: 1px solid var(--color-border); background: var(--color-surface);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: var(--space-12); padding-inline: var(--space-8);
+    font: 700 var(--fs-lg) / var(--lh-lg) var(--font-sans);
+  }
+  .nav-brand img { border-radius: var(--radius-md); }
+  .nav-catat { display: flex; width: 100%; min-height: var(--touch-comfort); }
+  .nav-catat kbd {
+    margin-left: auto; padding: 2px 6px; border: 1px solid currentColor; border-radius: var(--radius-sm);
+    font: 600 var(--fs-xs) / var(--lh-xs) var(--font-sans); opacity: .75;
+  }
+  .nav-items { display: flex; flex-direction: column; gap: var(--space-4); }
+  /* Indikator desktop: pil latar yang bergeser vertikal + garis aksen di kiri. */
+  .nav-indicator {
+    width: 100%; height: var(--touch-comfort);
+    transform: translateY(calc(var(--nav-i, 0) * (100% + var(--space-4))));
+    border-radius: var(--radius-md); background: var(--color-accent-soft);
+  }
+  .nav-indicator::after {
+    top: 50%; left: 0; width: 3px; height: 28px; margin: -14px 0 0;
+    border-radius: 0 3px 3px 0;
+  }
+  .nav-item {
+    position: relative; z-index: 1; flex-direction: row; justify-content: flex-start;
+    gap: var(--space-12); min-height: var(--touch-comfort); padding: 0 var(--space-12);
+    border-radius: var(--radius-md); font-size: var(--fs-sm); line-height: var(--lh-sm);
+  }
+  .nav-item__icon { height: auto; }
+  .nav-item:hover .nav-item__icon { transform: none; }
+  .nav-hint {
+    display: block; margin-top: auto; padding-inline: var(--space-8);
+    color: var(--color-text-muted); font: var(--fw-xs) var(--fs-xs) / var(--lh-xs) var(--font-sans);
+  }
+  .fab { display: none; } /* Catat pindah ke sidebar + Ctrl/Cmd+K */
+
+  /* Isi layar dua kolom. Markup screens tidak diubah: aturan memakai class yang ada dan
+     hubungan antar-elemen (:has / saudara) untuk menentukan yang membentang penuh.
+     Yang tidak disebut (section, .group, .field, .card) mengalir dua kolom. */
+  .app[data-shell="main"] .screen.stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-20) var(--space-24); align-content: start;
+  }
+  .screen.stack > :where(.banner, .more, .hint, .err, .between, .btn--block, .list, .input-icon) {
+    grid-column: 1 / -1;
+  }
+  .screen.stack > .month-nav:first-child { grid-column: 1 / -1; } /* Beranda */
+  .screen.stack > .segmented:not(:has(+ .month-nav)) { grid-column: 1 / -1; } /* Rencana, Kalkulator; Laporan berbagi baris dengan MonthNav */
+  .screen.stack > .hero { grid-column: 1 / -1; }
+  .screen.stack > .hero:has(+ .stats), .screen.stack > .card + .hero { grid-column: auto; }
+  .screen.stack > .stats { grid-column: 1 / -1; }
+  .screen.stack > .hero + .stats { grid-column: auto; }
+  .screen.stack > .field:has(textarea) { grid-column: 1 / -1; }
+  .screen.stack > :where(.calc__display, .calc__grid) {
+    grid-column: 1 / -1; width: 100%; max-width: 640px; margin-inline: auto;
+  }
+  .group { content-visibility: visible; } /* di grid dua kolom estimasi tinggi mengganggu */
+  .card { padding: var(--space-20); }
+  .stat { padding: var(--space-16); }
+  .stat__value { font-size: var(--fs-base); }
+
+  /* Daftar langsung di layar menjadi grid kartu; daftar bersarang (di dalam section)
+     tetap satu kolom agar tidak sempit. */
+  .screen.stack > .list:has(> .quota:not(button)),
+  .screen.stack > .list:has(> button.quota),
+  .screen.stack > .list:has(> .setting) {
+    display: grid; gap: var(--space-16); overflow: visible; border: 0; background: transparent;
+  }
+  .screen.stack > .list:has(> .quota:not(button)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* kuota Beranda */
+  .screen.stack > .list:has(> button.quota),
+  .screen.stack > .list:has(> .setting) { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* tujuan/tagihan, menu, akun */
+  .screen.stack > .list > :where(.quota, .setting) {
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface);
+  }
+  .screen.stack > .list > .setting { min-height: 72px; }
+
+  /* Sheet menjadi dialog tengah; pilihan bucket tiga kolom. */
+  dialog.sheet {
+    width: min(560px, calc(100vw - 48px)); max-width: none;
+    max-height: calc(100dvh - 64px); margin: auto;
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  }
+  dialog.sheet[open] { animation: dialog-in var(--motion-base) var(--ease-spring); }
+  dialog.sheet.sheet--leaving { animation: dialog-out var(--motion-fast) var(--ease-in) both; }
+  .sheet__header { padding: var(--space-16) var(--space-16) var(--space-8) var(--screen-pad); }
+  .sheet__body { gap: var(--space-20); padding-bottom: var(--space-24); }
+  .sheet__footer { padding-inline: var(--screen-pad); }
+  dialog.sheet .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  dialog.dialog { width: min(calc(100% - 48px), 400px); }
+
+  /* Toast di kanan bawah konten, tidak lagi di atas navigasi/FAB. */
+  .app .toast, .app[data-nav] .toast, .app[data-fab] .toast {
+    left: auto; right: var(--space-32); bottom: var(--space-24);
+    width: min(420px, calc(100vw - 64px));
+  }
+
+  /* Idiom desktop: scrollbar tipis terlihat, teks bantuan bisa dipilih. */
+  body.platform-desktop .screen, body.platform-web .screen { scrollbar-width: thin; }
+  body.platform-desktop .screen::-webkit-scrollbar,
+  body.platform-web .screen::-webkit-scrollbar { width: 10px; }
+  body.platform-desktop .screen::-webkit-scrollbar-thumb,
+  body.platform-web .screen::-webkit-scrollbar-thumb {
+    background: var(--color-border); border-radius: var(--radius-pill);
+  }
+  .app :where(.hint, .muted, .banner__text) { -webkit-user-select: text; user-select: text; }
+}
+
+/* Tablet sempit / jendela desktop kecil: sidebar tetap, tetapi section dan grup
+   membentang penuh agar baris transaksi tidak terpotong; dua kolom penuh mulai 1100px. */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .screen.stack > section, .screen.stack > .group { grid-column: 1 / -1; }
+  .screen.stack > .list:has(> .quota:not(button)) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Gerak dikurangi: matikan animasi, state akhir langsung tampil ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}

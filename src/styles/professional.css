@@ -1,0 +1,166 @@
+/* professional.css — Polish pass v0.1.1: lebih profesional & rapi.
+   Dimuat paling akhir. Prinsip: grid 4/8/12/16/24, satu radius kartu,
+   bayangan sangat halus + garis tepi, hierarki tipografi tenang,
+   angka tabular rata kanan, label kecil uppercase, ikon seragam,
+   warna disiplin biru #5c6b66 + hijau #01796F + netral.
+   Skill: ui-ux-pro-max (kontras, target 48px, fokus), design-taste
+   (kurangi dekorasi, satu subjek dominan), taste-copywriting (label
+   polos), feima-design panduan saja (MCP tidak terhubung). */
+
+:root {
+  --color-bg: #eef4f0;
+  --color-border: #dde7e0;
+  --shadow-card: 0 1px 2px rgba(18, 40, 30, .05), 0 4px 16px rgba(18, 40, 30, .05);
+  --radius-card: 16px;
+  --radius-ctl: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --color-bg: #0d1512; --color-border: #26362e;
+    --shadow-card: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25); }
+}
+:root[data-theme="dark"] { --color-bg: #0d1512; --color-border: #26362e;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25); }
+
+body { letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+.money, .fm-flow-nums__value, .fm-bills__amount, .tx__amount,
+.day-row__vals, .quota__amount, .total { font-variant-numeric: tabular-nums; }
+
+/* Hierarki tipografi tenang */
+.fm-greet h1, .fm-page-title { font-size: clamp(1.375rem, 5vw, 1.75rem); font-weight: 750; letter-spacing: -.015em; }
+.fm-greet p { margin-top: var(--space-4); font-size: var(--fs-sm); line-height: 1.45; }
+.section__title { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.app-bar__title { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+.fm-balance__label, .fm-health__label, .fm-flow-nums__label, .fm-insight__kicker,
+.hero__label, .field__label {
+  font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase;
+}
+.field__label { color: var(--color-text-muted); text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
+.hint { font-size: var(--fs-xs); line-height: 1.5; }
+
+/* Kepala + saldo: rapi, tidak berlebihan */
+.home-screen { gap: var(--space-16); padding-top: calc(var(--inset-top) + var(--space-12)); }
+.fm-brand { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.01em; }
+.fm-bell { width: 44px; height: 44px; border: 1px solid var(--color-border); box-shadow: none; }
+.fm-balance, .fm-health {
+  border-radius: var(--radius-card); padding: var(--space-20) var(--space-20) 56px;
+  box-shadow: 0 8px 24px rgba(11, 60, 80, .18);
+}
+.fm-health { padding-bottom: var(--space-20); }
+.fm-balance__main { gap: var(--space-4); }
+.fm-balance__amount { font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 750; letter-spacing: -.02em; }
+.fm-balance__change { font-size: var(--fs-sm); font-weight: 650; flex-wrap: wrap; }
+.fm-balance__saved { font-size: var(--fs-xs); }
+.fm-balance__art { width: min(34vw, 138px); filter: drop-shadow(0 10px 16px rgba(0,0,0,.22)); }
+.fm-spark { height: 40px; opacity: .8; }
+.fm-health__score { font-size: 2.25rem; font-weight: 750; }
+.fm-ring { width: 84px; height: 84px; }
+
+/* Kartu seragam: radius sama, garis tepi, bayangan halus */
+.card, .fm-card, .fm-insight, .list, .quota-list, .fm-quota-list {
+  border-radius: var(--radius-card);
+}
+.card, .fm-insight { border: 1px solid var(--color-border); box-shadow: var(--shadow-card); }
+.card { padding: var(--space-16); }
+.fm-insight { padding: var(--space-16); background: var(--color-surface); }
+.fm-insight__icon { width: 40px; height: 40px; border-radius: var(--radius-ctl);
+  background: var(--color-accent-soft); }
+.fm-flow-nums { margin-block: var(--space-12) var(--space-8); padding-block: var(--space-12);
+  border-block: 1px solid var(--color-border); }
+.fm-flow-nums__value { font-size: clamp(.875rem, 3.8vw, 1rem); font-weight: 700; }
+.fm-mini { height: 64px; }
+.fm-bills li { min-height: 52px; }
+.fm-bills__icon, .setting__icon { width: 36px; height: 36px; border-radius: var(--radius-ctl); }
+.fm-bills__name { font-weight: 650; font-size: var(--fs-sm); }
+.fm-bills__amount { font-weight: 700; font-size: var(--fs-sm); text-align: end; }
+
+/* Tombol & input: tinggi seragam 48, radius sama */
+.btn { min-height: 48px; border-radius: var(--radius-ctl); font-weight: 650; }
+.btn--icon { min-height: 44px; }
+.input { min-height: 48px; border-radius: var(--radius-ctl); }
+.segmented { border-radius: var(--radius-ctl); }
+.segmented > button { min-height: 40px; border-radius: 9px; font-weight: 600; }
+.chip { min-height: 36px; border-radius: 999px; font-weight: 600; }
+.fm-cta__plan { min-height: 52px; border-radius: var(--radius-ctl); font-weight: 700; }
+.choice { border-radius: var(--radius-card); }
+.tag { font-weight: 650; }
+
+/* Daftar rapi, pemisah halus, angka kanan */
+.setting { min-height: 60px; }
+.setting__title { font-weight: 600; font-size: .9375rem; }
+.setting__desc { font-size: var(--fs-xs); line-height: 1.45; }
+.tx__amount { text-align: end; font-weight: 700; }
+.empty { padding: var(--space-32) var(--space-16); text-align: center; color: var(--color-text-muted); }
+.sheet { border-radius: 20px 20px 0 0; }
+.dialog, .confirm { border-radius: var(--radius-card); }
+.banner { border-radius: var(--radius-card); }
+.icon { width: 22px; height: 22px; stroke-width: 1.8; }
+.icon--sm { width: 18px; height: 18px; }
+
+/* Animasi lebih halus, tidak berlebihan */
+.rise { animation-duration: 380ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+.fm-spark__line, .fm-mini path { animation-duration: 800ms; }
+
+/* Navigasi bawah: tidak padat */
+@media (max-width: 899.98px) {
+  .bottom-nav { border-radius: 16px 16px 0 0; border-top: 1px solid var(--color-border);
+    box-shadow: 0 -4px 16px rgba(18,40,30,.07); }
+  .nav-item { font-size: 11px; font-weight: 600; gap: 2px; padding-block: var(--space-8); }
+  .nav-item .icon { width: 22px; height: 22px; }
+  .nav-plus { width: 52px; height: 52px; margin-top: -20px; border-width: 3px;
+    box-shadow: 0 6px 16px rgba(11,114,86,.32); }
+  .nav-plus:hover { transform: none; }
+  .nav-plus:active { transform: scale(.95); }
+  .screen { padding-inline: var(--space-16); }
+}
+
+/* Desktop: sidebar rapi, konten terukur, tanpa brand ganda */
+@media (min-width: 900px) {
+  .fm-top .fm-brand { display: none; }
+  .fm-top { justify-content: flex-end; }
+  .fm-balance__art { width: 196px; }
+  .nav-item { min-height: 44px; border-radius: var(--radius-ctl); font-weight: 600; }
+  .nav-catat { border-radius: var(--radius-ctl); min-height: 48px; font-weight: 700; }
+  .screen.stack { gap: var(--space-16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise, .fm-spark__line, .fm-mini path { animation: none; }
+  .fm-spark__line, .fm-mini path { stroke-dashoffset: 0; }
+}
+
+/* Tema Putih & Hitam, satu warna utama hijau #01796F (biru dihilangkan) */
+:root {
+  --color-bg: #f6f7f6; --color-surface: #ffffff; --color-surface-2: #eef2f0;
+  --color-border: #e0e7e3; --color-text: #14201c; --color-text-muted: #54645d;
+  --color-accent: #01796F; --color-save: #01796F; --color-income: #01796F;
+  --color-accent-soft: #e0f0ec; --fm-blue: #5c6b66;
+  --fm-grad: linear-gradient(125deg, #01332F 0%, #01594F 42%, #01796F 82%, #01907F 100%);
+  --fm-grad-soft: linear-gradient(135deg, #e6f2ee, #f2f5f3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0a0a0a; --color-surface: #171717; --color-surface-2: #202020;
+    --color-border: #2b2b2b; --color-text: #f5f5f5; --color-text-muted: #a8a8a8;
+    --color-accent: #2fbfa9; --color-save: #2fbfa9; --color-income: #2fbfa9;
+    --color-accent-soft: #0d2b27; --fm-blue: #9aa5a0;
+    --fm-grad: linear-gradient(125deg, #01211d 0%, #01594F 45%, #01796F 100%);
+    --fm-grad-soft: linear-gradient(135deg, #12211d, #1a1a1a);
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg: #0a0a0a; --color-surface: #171717; --color-surface-2: #202020;
+  --color-border: #2b2b2b; --color-text: #f5f5f5; --color-text-muted: #a8a8a8;
+  --color-accent: #2fbfa9; --color-save: #2fbfa9; --color-income: #2fbfa9;
+  --color-accent-soft: #0d2b27; --fm-blue: #9aa5a0;
+  --fm-grad: linear-gradient(125deg, #01211d 0%, #01594F 45%, #01796F 100%);
+  --fm-grad-soft: linear-gradient(135deg, #12211d, #1a1a1a);
+}
+
+/* Metrik dua warna: pemasukan hijau #01796F, pengeluaran merah, legenda berlabel */
+:root { --color-expense: #c62828; }
+:root[data-theme="dark"] { --color-expense: #ff8a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-expense: #ff8a80; } }
+.fm-expense { color: var(--color-expense); }
+.fm-mini__in { stroke: #01796F; }
+.fm-mini__out { stroke: var(--color-expense); }
+.sw--out { background: var(--color-expense) !important; }
+.bars__bar--out { background: linear-gradient(180deg, #e57373, #c62828) !important; }

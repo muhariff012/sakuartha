@@ -1,0 +1,24 @@
+/* Tambahan khusus aplikasi di atas sistem desain; hanya memakai token. */
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.quota--neutral .quota__status { color: var(--color-text-muted); }
+.hint { font: var(--fw-sm) var(--fs-sm) / var(--lh-sm) var(--font-sans); color: var(--color-text-muted); }
+.err { display: flex; align-items: center; gap: 6px; font: 500 var(--fs-xs) / var(--lh-xs) var(--font-sans); color: var(--color-danger); }
+.more { display: flex; justify-content: center; padding: var(--space-16) 0; }
+.bill--late .quota__status { color: var(--color-danger); }
+.bill--soon .quota__status { color: var(--color-warning); }
+.bill--paid .quota__status { color: var(--color-income); }
+.screen--center { display: grid; align-content: center; gap: var(--space-24); }
+.row--static { cursor: default; }
+.src-5 { --bar-c: var(--color-chart-5); } .src-6 { --bar-c: var(--color-chart-6); }
+button.quota, a.quota { width: 100%; text-align: start; border: 0; border-bottom: 1px solid var(--color-border); background: transparent; color: inherit; font: inherit; text-decoration: none; }
+button.quota:active { background: var(--color-surface-2); }
+.list > button.quota:last-child { border-bottom: 0; }
+.day-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; min-height: 56px; padding: var(--space-8) var(--space-16); border-bottom: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
+.day-row:last-child { border-bottom: 0; }
+.day-row__num { font-weight: 700; min-width: 2ch; }
+.day-row__vals { display: grid; text-align: end; font: 500 var(--fs-sm) / var(--lh-sm) var(--font-sans); }
+/* Snackbar mengikuti elemen yang ada; yang tanpa aksi tidak menangkap ketukan. */
+.toast { bottom: calc(var(--inset-bottom) + var(--space-16)); }
+.app[data-nav] .toast { bottom: calc(var(--nav-h) + var(--inset-bottom) + var(--space-16)); }
+.app[data-fab] .toast { bottom: calc(var(--nav-h) + var(--inset-bottom) + var(--fab) + var(--space-24)); }
+.toast--plain { pointer-events: none; }
