@@ -52,7 +52,7 @@ impl Store {
         let v = i.value;
         let value = match i.key.as_str() {
             "theme" => { if !["system", "light", "dark"].contains(&v.as_str()) { return Err(AppError::validation("Tema tidak dikenal.")); } v }
-            "locale" => { if v != "id-ID" { return Err(AppError::validation("Bahasa belum tersedia.")); } v }
+            "locale" => { if !["id-ID", "en-US"].contains(&v.as_str()) { return Err(AppError::validation("Bahasa harus Bahasa Indonesia atau English.")); } v }
             "user_name" => clean_text(&v, 40, "Nama")?,
             // motto = motivasi / visi misi keuangan pribadi di halaman Profil.
             "motto" => clean_text(&v, 160, "Motivasi")?,
@@ -110,6 +110,8 @@ impl Store {
         }
         let theme = self.setting_or("theme", "system")?;
         let theme = if ["system", "light", "dark"].contains(&theme.as_str()) { theme } else { "system".to_string() };
+        let locale = self.setting_or("locale", "id-ID")?;
+        let locale = if ["id-ID", "en-US"].contains(&locale.as_str()) { locale } else { "id-ID".to_string() };
         let now = self.now();
         self.atomic(|| {
             for t in ["recurring", "transfers", "goal_contributions", "savings_goals", "bills", "transactions", "categories", "accounts"] {
@@ -117,7 +119,7 @@ impl Store {
             }
             self.conn.execute("DELETE FROM settings", [])?;
             for (key, value) in [
-                ("currency", "IDR"), ("locale", "id-ID"), ("theme", theme.as_str()),
+                ("currency", "IDR"), ("locale", locale.as_str()), ("theme", theme.as_str()),
                 ("ratio_need", "50"), ("ratio_want", "30"), ("ratio_save", "20"),
                 ("user_name", ""), ("motto", ""), ("notes", ""), ("profile_photo", ""),
                 ("onboarding_done", "0"), ("last_source", "gaji"),

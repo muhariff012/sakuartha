@@ -249,7 +249,9 @@ fn settings_allow_list() {
     assert_eq!(s.set_setting(SetSetting { key: "user_name".into(), value: "  Rani ".into() }).unwrap().user_name, "Rani");
     assert!(s.set_setting(SetSetting { key: "onboarding_done".into(), value: "1".into() }).unwrap().onboarding_done);
     assert_eq!(s.set_setting(SetSetting { key: "theme".into(), value: "dark".into() }).unwrap().theme, "dark");
-    for (k, v, c) in [("theme", "neon", "VALIDATION"), ("pin_hash", "x", "VALIDATION"), ("ratio_need", "99", "VALIDATION"), ("last_account_id", "77", "NOT_FOUND")] {
+    assert_eq!(s.set_setting(SetSetting { key: "locale".into(), value: "en-US".into() }).unwrap().locale, "en-US");
+    assert_eq!(s.set_setting(SetSetting { key: "locale".into(), value: "id-ID".into() }).unwrap().locale, "id-ID");
+    for (k, v, c) in [("theme", "neon", "VALIDATION"), ("locale", "fr-FR", "VALIDATION"), ("pin_hash", "x", "VALIDATION"), ("ratio_need", "99", "VALIDATION"), ("last_account_id", "77", "NOT_FOUND")] {
         assert_eq!(code(s.set_setting(SetSetting { key: k.into(), value: v.into() })), c, "{k}");
     }
     assert_eq!(code(s.set_setting(SetSetting { key: "user_name".into(), value: "x".repeat(41) })), "VALIDATION");

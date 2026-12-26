@@ -198,7 +198,7 @@ impl Store {
                 let val = obj.get("value").and_then(Value::as_str).unwrap_or("");
                 let ok = match key {
                     "currency" => val == "IDR",
-                    "locale" => val == "id-ID",
+                    "locale" => ["id-ID", "en-US"].contains(&val),
                     "theme" => ["system", "light", "dark"].contains(&val),
                     "ratio_need" | "ratio_want" | "ratio_save" => val.parse::<i64>().map_or(false, |n| (0..=100).contains(&n)),
                     "user_name" => val.chars().count() <= 40,

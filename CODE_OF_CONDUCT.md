@@ -1,19 +1,19 @@
-# Kode Etik Kontributor
+# Contributor Code of Conduct
 
-Kami berkomitmen menjadikan partisipasi dalam proyek SakuArtha pengalaman yang bebas dari pelecehan bagi semua orang, tanpa memandang usia, ukuran tubuh, disabilitas, etnis, identitas dan ekspresi gender, tingkat pengalaman, kebangsaan, penampilan, ras, agama, atau orientasi seksual.
+We are committed to making participation in the SakuArtha project a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual orientation.
 
-## Standar kami
+## Our standards
 
-Perilaku yang berkontribusi pada lingkungan yang positif antara lain: menggunakan bahasa yang ramah dan inklusif, menghormati sudut pandang dan pengalaman yang berbeda, menerima kritik membangun dengan lapang dada, dan berfokus pada yang terbaik bagi komunitas.
+Behavior that contributes to a positive environment includes: using welcoming and inclusive language, respecting differing viewpoints and experiences, gracefully accepting constructive criticism, and focusing on what is best for the community.
 
-Perilaku yang tidak dapat diterima antara lain: bahasa atau citra seksual, komentar menghina atau merendahkan, serangan pribadi atau politik, pelecehan publik maupun privat, dan menerbitkan informasi pribadi orang lain tanpa izin.
+Unacceptable behavior includes: sexualized language or imagery, insulting or derogatory comments, personal or political attacks, public or private harassment, and publishing other people's private information without permission.
 
-## Tanggung jawab penegakan
+## Enforcement responsibilities
 
-Pengelola proyek bertanggung jawab memperjelas standar perilaku ini dan mengambil tindakan korektif yang adil terhadap perilaku yang tidak dapat diterima, termasuk menghapus komentar, commit, atau kontribusi yang tidak sesuai kode etik ini, dan memblokir sementara atau permanen kontributor yang berperilaku tidak pantas.
+Project maintainers are responsible for clarifying these standards of behavior and taking fair corrective action in response to unacceptable behavior, including removing comments, commits, or contributions that do not align with this code of conduct, and temporarily or permanently blocking contributors who behave inappropriately.
 
-## Pelaporan
+## Reporting
 
-Pelanggaran dapat dilaporkan lewat isu privat atau tab Security di repositori ini. Semua laporan akan ditinjau dan ditindaklanjuti dengan menjaga kerahasiaan pelapor.
+Violations can be reported through a private issue or the Security tab in this repository. All reports will be reviewed and acted upon while keeping the reporter's confidentiality.
 
-Kode etik ini diadaptasi dari Contributor Covenant versi 2.1.
+This code of conduct is adapted from the Contributor Covenant, version 2.1.

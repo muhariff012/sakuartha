@@ -2,7 +2,8 @@
 """Mengeraskan proyek Android hasil `tauri android init`. Idempoten. Dijalankan otomatis oleh workflow rilis.
  - hapus izin INTERNET (aplikasi 100% offline); varian debug mendapat overlay sendiri
  - hapus dukungan Android TV; allowBackup="false"; rilis: cleartext ditolak + hanya CA sistem; FLAG_SECURE
- - persempit FileProvider (template membuka SELURUH penyimpanan eksternal dan cache)"""
+ - persempit FileProvider (template membuka SELURUH penyimpanan eksternal dan cache)
+ - tutup ProfileInstallReceiver bawaan Gradle (exported=false) agar hanya MainActivity yang terbuka"""
 import re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +16,9 @@ m = re.sub(r'[ \t]*<uses-permission android:name="android\.permission\.INTERNET"
 m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<uses-feature android:name="android\.software\.leanback"[^>]*/>\n\n?', "", m)
 m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<category android:name="android\.intent\.category\.LEANBACK_LAUNCHER" />\n', "", m)
 if "android:allowBackup" not in m: m = m.replace("<application\n", '<application\n        android:allowBackup="false"\n', 1)
+if "xmlns:tools" not in m: m = m.replace('xmlns:android="http://schemas.android.com/apk/res/android"', 'xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:tools="http://schemas.android.com/tools"', 1)
+if "ProfileInstallReceiver" not in m:
+    m = m.replace("</application>", '        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" tools:node="merge" />\n    </application>', 1)
 write(MAIN, m)
 write(A / "debug/AndroidManifest.xml", '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>\n')
 write(A / "release/AndroidManifest.xml", '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application android:networkSecurityConfig="@xml/network_security_config" />\n</manifest>\n')

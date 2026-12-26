@@ -9,18 +9,22 @@
   import { go } from '../lib/router.svelte.js';
   import { openSheet, toast } from '../lib/ui.svelte.js';
   import { BUCKETS } from '../lib/meta.js';
+  import { t, LANGUAGES } from '../lib/i18n.js';
   import { notifyPermission, requestNotifyPermission, sendSystemNotification } from '../lib/notify.js';
   import { saveText, saveBytes, stamp } from '../lib/files.js';
 
   let ratio = $state({ need: app.settings.ratio_need, want: app.settings.ratio_want, save: app.settings.ratio_save });
   let theme = $state(app.settings.theme), error = $state('');
+  let language = $state(app.settings.locale === 'en-US' ? 'en-US' : 'id-ID');
+  const L = $derived(t(app.settings.locale));
   const total = $derived(ratio.need + ratio.want + ratio.save);
   const dirty = $derived(ratio.need !== app.settings.ratio_need || ratio.want !== app.settings.ratio_want || ratio.save !== app.settings.ratio_save);
   async function saveRatio() {
     error = '';
-    try { app.settings = await api.setRatio(ratio.need, ratio.want, ratio.save); bump(); toast('Rasio disimpan.'); } catch (e) { error = friendly(e); }
+    try { app.settings = await api.setRatio(ratio.need, ratio.want, ratio.save); bump(); toast(L.ratioSaved); } catch (e) { error = friendly(e); }
   }
   async function changeTheme(v) { try { await setSetting('theme', v); } catch (e) { error = friendly(e); } }
+  async function changeLanguage(v) { try { await setSetting('locale', v); language = v; bump(); } catch (e) { error = friendly(e); } }
 
   // Notifikasi lokal opt-in (default mati). Izin hanya diminta saat pengguna menyalakan.
   let notifyOn = $state(app.settings.notify_enabled);
@@ -86,30 +90,30 @@
   }
 </script>
 
-<AppBar title="Pengaturan" back="/lainnya" />
+<AppBar title={L.settings} back="/lainnya" />
 <main class="screen stack">
   <section class="stack-8">
-    <div class="section"><h2 class="section__title">Rasio anggaran</h2></div>
+    <div class="section"><h2 class="section__title">{L.ratio}</h2></div>
     <p class="hint">
-      Kuota tiap kelompok dihitung dari total pemasukan bulan itu. Totalnya harus 100%.
-      Kebutuhan: {BUCKETS.need.examples} Keinginan: {BUCKETS.want.examples}
-      Tabungan terisi dari setoran tujuan.
-      <button type="button" class="btn btn--ghost" onclick={() => learn('kuota')}>Pelajari konsepnya</button>
+      {L.ratioHint}
+      {L.needs}: {BUCKETS.need.examples} {L.wants}: {BUCKETS.want.examples}
+      {L.savingsNote}
+      <button type="button" class="btn btn--ghost" onclick={() => learn('kuota')}>{L.learn}</button>
     </p>
     <RatioEditor bind:ratio />
     {#if error}<div class="err" role="alert"><Icon name="alert" size="icon--sm" />{error}</div>{/if}
-    <button type="button" class="btn btn--block" disabled={total !== 100 || !dirty} onclick={saveRatio} data-testid="save-ratio">Simpan rasio</button>
+    <button type="button" class="btn btn--block" disabled={total !== 100 || !dirty} onclick={saveRatio} data-testid="save-ratio">{L.saveRatio}</button>
   </section>
 
-  <section class="stack-8" aria-label="Pengingat dan notifikasi">
-    <div class="section"><h2 class="section__title">Pengingat &amp; notifikasi</h2></div>
-    <p class="hint">Pengingat tagihan jatuh tempo, kuota hampir habis, dan cadangan berkala selalu tampil di Beranda. Notifikasi sistem bersifat opt-in (mati secara bawaan), dihitung di perangkat ini tanpa internet, dan tiap kejadian hanya diingatkan sekali.</p>
+  <section class="stack-8" aria-label={L.reminders}>
+    <div class="section"><h2 class="section__title">{L.reminders}</h2></div>
+    <p class="hint">{L.remindersHint}</p>
     <div class="list">
       <label class="setting" for="notify-on">
         <span class="setting__icon"><Icon name="bell" /></span>
         <span class="setting__text">
-          <span class="setting__title">Notifikasi pengingat</span>
-          <span class="setting__desc">{notifyOn ? 'Aktif' : 'Mati'} · izin hanya diminta saat kamu menyalakannya</span>
+          <span class="setting__title">{L.notifyTitle}</span>
+          <span class="setting__desc">{notifyOn ? L.on : L.off} · {L.notifyDesc}</span>
         </span>
         <input id="notify-on" class="switch" type="checkbox" checked={notifyOn} onchange={toggleNotify} data-testid="notify-toggle" />
       </label>
@@ -125,51 +129,53 @@
     {/if}
     <div class="two-col">
       <div class="field">
-        <label class="field__label" for="notify-quota">Ingatkan kuota pada</label>
+        <label class="field__label" for="notify-quota">{L.quotaAt}</label>
         <div class="select"><select id="notify-quota" class="input" bind:value={quotaPct} onchange={changeQuotaPct}>
-          <option value="80">80% terpakai</option><option value="90">90% terpakai</option><option value="100">100% (habis)</option>
+          <option value="80">80% {L.used}</option><option value="90">90% {L.used}</option><option value="100">100% ({L.full})</option>
         </select><Icon name="chevron-down" /></div>
       </div>
       <div class="field">
-        <label class="field__label" for="notify-backup">Ingatkan cadangan setelah</label>
+        <label class="field__label" for="notify-backup">{L.backupAfter}</label>
         <div class="select"><select id="notify-backup" class="input" bind:value={backupDays} onchange={changeBackupDays}>
-          <option value="7">7 hari</option><option value="14">14 hari</option><option value="30">30 hari</option>
+          <option value="7">7 {L.days}</option><option value="14">14 {L.days}</option><option value="30">30 {L.days}</option>
         </select><Icon name="chevron-down" /></div>
       </div>
     </div>
-    <p class="hint">Tagihan diingatkan 3 hari sebelum jatuh tempo, pada hari jatuh tempo, dan sekali sehari bila terlambat sampai ditandai lunas.</p>
+    <p class="hint">{L.billsHint}</p>
     {#if notifyOn && permState === 'granted'}
-      <button type="button" class="btn btn--secondary" onclick={testNotification}><Icon name="bell" size="icon--sm" />Kirim notifikasi uji</button>
+      <button type="button" class="btn btn--secondary" onclick={testNotification}><Icon name="bell" size="icon--sm" />{L.testNotify}</button>
     {/if}
   </section>
 
   <section class="stack-8">
-    <div class="section"><h2 class="section__title">Tampilan</h2></div>
-    <Segmented label="Tema" bind:value={theme} onchange={changeTheme} options={[{ value: 'system', label: 'Ikuti sistem' }, { value: 'light', label: 'Putih' }, { value: 'dark', label: 'Hitam' }]} />
+    <div class="section"><h2 class="section__title">{L.appearance}</h2></div>
+    <Segmented label={L.theme} bind:value={theme} onchange={changeTheme} options={[{ value: 'system', label: L.themeSystem }, { value: 'light', label: L.themeLight }, { value: 'dark', label: L.themeDark }]} />
+    <Segmented label={L.language} bind:value={language} onchange={changeLanguage} options={LANGUAGES} />
+    <p class="hint">{L.languageHint}</p>
   </section>
   <section class="stack-8">
-    <div class="section"><h2 class="section__title">Umum</h2></div>
+    <div class="section"><h2 class="section__title">{L.general}</h2></div>
     <div class="list">
-      <div class="setting row--static"><span class="setting__icon"><Icon name="cash" /></span><span class="setting__text"><span class="setting__title">Mata uang</span><span class="setting__desc">Rupiah (IDR)</span></span></div>
+      <div class="setting row--static"><span class="setting__icon"><Icon name="cash" /></span><span class="setting__text"><span class="setting__title">{L.currency}</span><span class="setting__desc">Rupiah (IDR)</span></span></div>
       <button type="button" class="setting" onclick={() => openSheet('pin')}>
         <span class="setting__icon"><Icon name="lock" /></span>
         <span class="setting__text">
-          <span class="setting__title">Kunci aplikasi</span>
-          <span class="setting__desc">{app.lock.enabled ? 'Aktif: PIN diminta saat dibuka dan setelah 30 detik di latar belakang (formulir belum tersimpan akan hilang)' : 'Mati'}</span>
+          <span class="setting__title">{L.appLock}</span>
+          <span class="setting__desc">{app.lock.enabled ? L.lockOn : L.off}</span>
         </span>
         <span class="setting__trail"><Icon name="chevron-right" /></span>
       </button>
       <button type="button" class="setting" onclick={() => learn('')}>
         <span class="setting__icon"><Icon name="info" /></span>
-        <span class="setting__text"><span class="setting__title">Bantuan &amp; konsep</span><span class="setting__desc">Kuota, tabungan, tagihan, cadangan &amp; PIN</span></span>
+        <span class="setting__text"><span class="setting__title">{L.help}</span><span class="setting__desc">{L.helpDesc}</span></span>
         <span class="setting__trail"><Icon name="chevron-right" /></span>
       </button>
     </div>
   </section>
-  <section class="stack-8" aria-label="Reset data">
-    <div class="section"><h2 class="section__title">Reset data</h2></div>
-    <p class="hint">Menghapus semua transaksi, dompet, tujuan tabungan, tagihan, kategori, foto bukti struk, profil, dan PIN dari perangkat ini, lalu kembali ke layar awal. Tema Putih/Hitam dipertahankan.</p>
-    <button type="button" class="btn btn--danger btn--block" onclick={openReset} data-testid="open-reset"><Icon name="trash" size="icon--sm" />Reset semua data…</button>
+  <section class="stack-8" aria-label={L.reset}>
+    <div class="section"><h2 class="section__title">{L.reset}</h2></div>
+    <p class="hint">{L.resetHint}</p>
+    <button type="button" class="btn btn--danger btn--block" onclick={openReset} data-testid="open-reset"><Icon name="trash" size="icon--sm" />{L.resetAll}</button>
   </section>
 </main>
 

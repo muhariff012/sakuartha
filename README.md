@@ -1,135 +1,135 @@
 # SakuArtha
 
-<p align="center"><img src="docs/logo.png" alt="Logo SakuArtha: koin emas mengintip dari saku" width="128" /></p>
+<p align="center"><img src="docs/logo.png" alt="SakuArtha logo: a gold coin peeking out of a pocket" width="128" /></p>
 
-**SakuArtha** — dari *saku* (dompet) dan *artha* (harta): harta yang terjaga di sakumu sendiri. Sekeluarga dengan KalaArtha.
+**SakuArtha** — from *saku* (pocket/wallet) and *artha* (wealth): wealth kept safely in your own pocket. A sibling of KalaArtha.
 
-Pencatat keuangan pribadi untuk **Android, Windows, dan Linux** yang **bekerja sepenuhnya tanpa internet**. Catat pemasukan dan pengeluaran, pindai struk belanja, lihat sisa kuota 50/30/20, kelola dompet, tujuan tabungan, dan tagihan — semua data tersimpan di perangkat Anda dan tidak dikirim ke mana pun. Tanpa akun, tanpa iklan, tanpa analitik. Satu-satunya izin yang mungkin diminta adalah **notifikasi**, dan itu pun hanya bila Anda sendiri menyalakan pengingat di Pengaturan (bawaan mati).
+A personal finance tracker for **Android, Windows, and Linux** that **works completely offline**. Record income and expenses, scan shopping receipts, watch your remaining 50/30/20 quotas, and manage wallets, savings goals, and bills — all data stays on your device and is never sent anywhere. No account, no ads, no analytics. The only permission it may ask for is **notifications**, and only if you turn reminders on yourself in Settings (off by default).
 
+## Screenshots
 
-## Tampilan
+**Android/mobile** layout (bottom navigation, one column):
 
-Tampilan **Android/mobile** (navigasi bawah, satu kolom):
-
-| Beranda & kuota 50/30/20 | Scan struk: periksa & ubah dulu | Kalender tabungan |
+| Home & 50/30/20 quotas | Receipt scan: review & edit first | Savings calendar |
 |---|---|---|
-| ![Beranda mobile](docs/screenshot/02-beranda.png) | ![Hasil scan struk bisa diedit](docs/screenshot/scan-struk-form.png) | ![Kalender tabungan](docs/screenshot/kalender-tabungan.png) |
+| ![Mobile home](docs/screenshot/02-beranda.png) | ![Editable receipt scan result](docs/screenshot/scan-struk-form.png) | ![Savings calendar](docs/screenshot/kalender-tabungan.png) |
 
-Tampilan **desktop/Linux** (sidebar, dua kolom, jendela lebar):
+**Desktop/Linux** layout (sidebar, two columns, wide window):
 
-![Beranda desktop](docs/screenshot/beranda-desktop.png)
+![Desktop home](docs/screenshot/beranda-desktop.png)
 
-Screenshot diambil dari aplikasi yang berjalan dengan data contoh.
+Screenshots are taken from the running app with sample data.
 
 ## Download
 
-> **Rilis pertama sedang disiapkan.** Unduhan akan tersedia di halaman Releases setelah rilis pertama diterbitkan lewat GitHub Actions (lihat [`docs/PUBLISH.md`](docs/PUBLISH.md)).
+> **The first release is being prepared.** Downloads will appear on the Releases page once the first release is published through GitHub Actions (see [`docs/PUBLISH.md`](docs/PUBLISH.md)).
 
-- Android (APK): `https://github.com/muhariff012/sakuartha/releases/latest` → unduh `sakuartha-<versi>-arm64.apk`
-- Windows (installer): halaman Releases yang sama → unduh `sakuartha-<versi>-windows-x64-setup.exe`
-- Linux: halaman Releases yang sama → unduh `sakuartha-<versi>-linux-x86_64.AppImage` (portabel) atau `.deb`/`.rpm`
-- Periksa keaslian berkas dengan `SHA256SUMS` yang ikut di setiap rilis.
+- Android (APK): `https://github.com/muhariff012/sakuartha/releases/latest` → download `sakuartha-<version>-arm64.apk`
+- Windows (installer): the same Releases page → download `sakuartha-<version>-windows-x64-setup.exe`
+- Linux: the same Releases page → download `sakuartha-<version>-linux-x86_64.AppImage` (portable) or `.deb`/`.rpm`
+- Verify file authenticity with the `SHA256SUMS` file included in every release.
 
-## Fitur
+## Features
 
-- **Catat** pemasukan dan pengeluaran (Kebutuhan atau Keinginan) lewat satu tombol; sisa kuota tampil saat memilih, dan ada peringatan bila saldo dompet akan negatif.
-- **Scan struk offline**: foto/pilih gambar struk, aplikasi membacanya di perangkat (OCR lokal, gambar tidak dikirim ke mana pun), lalu menampilkan toko, tanggal, total, dan item hasil bacaan dalam formulir yang **bisa Anda periksa dan ubah dulu** sebelum disimpan sebagai transaksi. Foto struknya ikut tersimpan sebagai **bukti struk** pada transaksi (diperkecil, bisa dilepas centangnya, dilihat/dihapus dari detail transaksi, dan ikut cadangan). Bila bacaan gagal, formulir manual tetap muncul.
-- **Kuota 50/30/20**: batas Kebutuhan, Keinginan, dan Tabungan dihitung dari pemasukan bulan itu; rasio bisa diubah (total harus 100%). Kuota Tabungan terisi dari setoran ke Tujuan, dan setoran mengurangi saldo dompet sumbernya.
-- **Beranda** arus kas bersih, saldo semua dompet, dan pengingat (tagihan/kuota/cadangan); **Riwayat** (cari, saring, ubah, hapus dengan Urungkan); **Wawasan/Laporan** mingguan/bulanan/tahunan (navigasi minggu/bulan/tahun; ringkasan, diagram, dan unduh Excel .xlsx mengikuti periode terpilih) dan **Riwayat** dengan saringan minggu/bulan/tahun ini.
-- **Dompet** (Tunai, Bank, E-Wallet; yang disembunyikan bisa ditampilkan lagi), **Tujuan** tabungan dengan setoran dan **kalender tabungan** (tanda tanggal setoran & tenggat, ketuk tanggal untuk melihat/menambah setoran), **Tagihan** bulanan — menandai lunas sekaligus mencatat pengeluarannya, **Kalkulator** biasa dan dana darurat.
-- **Notifikasi lokal opsional** (bawaan mati): pengingat tagihan jatuh tempo, kuota hampir habis, dan cadangan berkala, tanpa internet. Izin notifikasi hanya diminta saat Anda menyalakannya di Pengaturan; pengingat juga selalu tampil di Beranda.
-- **Bantuan konsep** di dalam aplikasi menjelaskan kuota, Kebutuhan vs Keinginan, tabungan/tujuan, dan cadangan/PIN.
-- **Transfer antar dompet** (bukan pemasukan/pengeluaran, kuota tidak berubah), **transaksi berulang** harian/mingguan/bulanan dengan konfirmasi dulu sebelum dicatat, **kategori buatan sendiri + anggaran per kategori**, dan **foto lampiran** transaksi terkompresi lokal.
-- **Diagram garis** pemasukan vs pengeluaran di Laporan, **ayam celengan** beranimasi di tabungan, dan **unduh Excel** (.xlsx) rapi berisi Ringkasan, Transaksi, dan Per Bulan.
-- **Cadangkan dan pulihkan** ke berkas JSON milik Anda, opsional **terenkripsi kata sandi** (cadangan lama tanpa enkripsi tetap bisa dipulihkan), termasuk cadangan darurat di perangkat, dengan pemeriksaan sebelum data diubah.
-- **Tampilan berbeda per perangkat**: Android/mobile memakai navigasi bawah satu kolom; desktop/Linux memakai sidebar dan dua kolom (shortcut Ctrl+K untuk Catat). Perpindahan layar beranimasi halus dan menghormati pengaturan kurangi gerak.
-- **Profil**: ganti foto profil (kamera/galeri, terkompresi lokal, ikut cadangan), nama (sapaan Beranda ikut berubah), dan **motivasi / visi misi keuangan** yang tampil di Profil dan ringkas di Beranda.
-- **Reset data** di Pengaturan dengan peringatan dua tahap: ditawari unduh backup dan laporan Excel dulu, lalu konfirmasi paham (centang + ketik RESET) sebelum semua data dihapus dan aplikasi kembali ke layar awal (tema dipertahankan).
-- **Kunci PIN** opsional (4–6 angka, jeda coba berulang), tema Putih/Hitam/ikut sistem.
+- **Record** income and expenses (Needs or Wants) from one button; the remaining quota shows while you choose, with a warning if a wallet balance would go negative.
+- **Offline receipt scanning**: photograph or pick a receipt image, the app reads it on-device (local OCR, the image is never sent anywhere), then shows the store, date, total, and items in a form you **can review and edit first** before saving it as a transaction. The receipt photo is kept as **proof** on the transaction (downscaled, can be unchecked, viewed/deleted from the transaction detail, and included in backups). If reading fails, the manual form still appears.
+- **50/30/20 quotas**: Needs, Wants, and Savings limits are calculated from that month's income; the ratio can be changed (must total 100%). The Savings quota fills from goal deposits, and deposits reduce the source wallet balance.
+- **Home** with net cash flow, all wallet balances, and reminders (bills/quota/backup); **History** (search, filter, edit, delete with Undo); **Insights/Reports** weekly/monthly/yearly (week/month/year navigation; summary, charts, and Excel .xlsx download follow the selected period) and **History** with this week/month/year filters.
+- **Wallets** (Cash, Bank, E-Wallet; hidden ones can be shown again), savings **Goals** with deposits and a **savings calendar** (deposit dates & deadlines marked, tap a date to view/add a deposit), monthly **Bills** — marking one paid also records the expense — and a regular plus emergency-fund **Calculator**.
+- **Optional local notifications** (off by default): bill due dates, nearly-full quotas, and periodic backup reminders, without internet. Notification permission is only requested when you turn it on in Settings; reminders also always show on Home.
+- **Concept help** inside the app explains quotas, Needs vs Wants, savings/goals, and backup/PIN.
+- **Transfers between wallets** (not income/expense, quotas unchanged), **recurring transactions** daily/weekly/monthly with confirmation before recording, **custom categories + per-category budgets**, and locally compressed transaction **photo attachments**.
+- **Line chart** of income vs expenses in Reports, an animated **savings chicken**, and a tidy **Excel download** (.xlsx) with Summary, Transactions, and Per Month sheets.
+- **Back up and restore** to your own JSON file, optionally **password-encrypted** (older unencrypted backups can still be restored), including an on-device emergency backup, with checks before any data changes.
+- **Different layout per device**: Android/mobile uses one-column bottom navigation; desktop/Linux uses a sidebar and two columns (Ctrl+K shortcut to Record). Screen transitions animate smoothly and respect the reduce-motion setting.
+- **Profile**: change your profile photo (camera/gallery, compressed locally, included in backups), name (the Home greeting follows), and **financial motivation / vision & mission** shown on Profile and briefly on Home.
+- **Reset data** in Settings with a two-stage warning: offered a backup and Excel report download first, then an understanding confirmation (checkbox + type RESET) before all data is deleted and the app returns to the start screen (theme and language are kept).
+- Optional **PIN lock** (4–6 digits, retry backoff), Light/Dark/follow-system themes.
+- **Language**: **Bahasa Indonesia** (default) or **English**, switchable in Settings → Appearance → Language. Settings, the main menu, and date/number formats follow your choice; currency stays Rupiah (IDR). The choice is stored on-device and included in backups.
 
-## Cara pakai singkat
+## Quick start
 
-1. Buka aplikasi, ikuti pengenalan konsep 50/30/20, isi nama, dompet dan saldo awal, lalu tentukan rasio kuota (bawaan 50/30/20).
-2. Catat pemasukan pertama lewat tombol **Catat** agar kuota bulan ini terhitung.
-3. Setiap pengeluaran, ketuk **Catat**, isi jumlah, pilih **Kebutuhan** atau **Keinginan**, lalu **Simpan**.
-4. Buat tujuan tabungan dan tagihan di **Rencana**; setoran tujuan mengurangi saldo dompet sumber dan mengisi kuota Tabungan. Pengeluaran juga bisa dicatat lewat **Scan struk** di Beranda.
-5. Berkala buat cadangan di **Lainnya > Cadangkan dan pulihkan**, simpan berkasnya di tempat aman. Tanpa internet tidak ada sinkronisasi: berkas cadangan adalah satu-satunya salinan data Anda.
+1. Open the app, follow the 50/30/20 concept introduction, enter your name, wallets and starting balances, then set the quota ratio (default 50/30/20).
+2. Record your first income with the **Record** button so this month's quotas are calculated.
+3. For every expense, tap **Record**, enter the amount, choose **Needs** or **Wants**, then **Save**.
+4. Create savings goals and bills in **Plan**; goal deposits reduce the source wallet and fill the Savings quota. Expenses can also be recorded via **Scan receipt** on Home.
+5. Periodically make a backup in **More > Back up and restore** and keep the file somewhere safe. Without internet there is no sync: the backup file is the only copy of your data.
 
-## Pasang di HP (setelah rilis tersedia)
+## Install on your phone (once a release is available)
 
-Hanya untuk HP Android **64-bit ARM** (hampir semua HP sejak 2017), Android 7.0 ke atas.
+For **64-bit ARM** Android phones only (almost all phones since 2017), Android 7.0 and up.
 
-1. Unduh APK dari halaman Releases di atas ke HP.
-2. Saat diminta, izinkan **Pasang aplikasi tidak dikenal** untuk aplikasi yang Anda pakai mengunduh (Chrome/File).
-3. Ketuk berkas APK lalu **Instal**. Bila Play Protect memperingatkan, pilih **Tetap instal** (aplikasi ini belum ada di Play Store).
-4. Periksa: Info aplikasi > Izin — notifikasi harus berstatus tidak diizinkan selama Anda belum menyalakan pengingat di Pengaturan.
+1. Download the APK from the Releases page above to your phone.
+2. When asked, allow **Install unknown apps** for the app you used to download it (Chrome/Files).
+3. Tap the APK file, then **Install**. If Play Protect warns, choose **Install anyway** (this app is not on the Play Store yet).
+4. Check: App info > Permissions — notifications must show as not allowed as long as you have not turned reminders on in Settings.
 
-Memeriksa keaslian APK (disarankan):
+Verify the APK's authenticity (recommended):
 
 ```bash
-sha256sum -c SHA256SUMS                                  # cocokkan checksum
-gh attestation verify sakuartha-*-arm64.apk --repo muhariff012/sakuartha   # asal-usul build
+sha256sum -c SHA256SUMS                                  # match the checksum
+gh attestation verify sakuartha-*-arm64.apk --repo muhariff012/sakuartha   # build provenance
 ```
 
 ### Windows (.exe)
 
-Unduh installer dari halaman Releases dan jalankan. Installer **tidak bertanda tangan**, jadi Windows SmartScreen akan memperingatkan: pilih **Info lebih lanjut > Tetap jalankan**. Periksa checksum dengan `SHA256SUMS-windows` (PowerShell: `Get-FileHash <berkas>`). Di desktop tampilannya memakai sidebar dan dua kolom.
+Download the installer from the Releases page and run it. The installer is **unsigned**, so Windows SmartScreen will warn: choose **More info > Run anyway**. Verify the checksum with `SHA256SUMS-windows` (PowerShell: `Get-FileHash <file>`). On desktop the layout uses a sidebar and two columns.
 
 ### Linux (AppImage / .deb / .rpm)
 
-Unduh dari halaman Releases. AppImage: `chmod +x sakuartha-<versi>-linux-x86_64.AppImage` lalu jalankan (perlu FUSE2; bila tidak ada, jalankan dengan `--appimage-extract-and-run`). Debian/Ubuntu: `sudo apt install ./sakuartha-<versi>-linux-x86_64.deb`. Fedora: `sudo dnf install ./sakuartha-<versi>-linux-x86_64.rpm`.
+Download from the Releases page. AppImage: `chmod +x sakuartha-<version>-linux-x86_64.AppImage` then run it (needs FUSE2; if unavailable, run with `--appimage-extract-and-run`). Debian/Ubuntu: `sudo apt install ./sakuartha-<version>-linux-x86_64.deb`. Fedora: `sudo dnf install ./sakuartha-<version>-linux-x86_64.rpm`.
 
-## Privasi dan keamanan
+## Privacy and security
 
-| Hal | Kenyataannya |
+| Topic | Reality |
 | --- | --- |
-| Izin Android | Tanpa internet, lokasi, kontak, atau penyimpanan. Kamera hanya lewat pemilih foto sistem saat Anda scan struk (tanpa izin kamera). **Notifikasi**: izin hanya diminta bila Anda menyalakan pengingat di Pengaturan; bawaan mati. Manifest juga memuat `RECEIVE_BOOT_COMPLETED` dan `WAKE_LOCK` (izin normal, tanpa prompt) agar pengingat terjadwal pulih setelah HP restart |
-| Jaringan | Tidak ada; tanpa analitik, iklan, atau akun |
-| Data | Basis data SQLite di penyimpanan privat aplikasi |
-| Cadangan otomatis Google | Dimatikan (`allowBackup=false`); cadangan hanya lewat berkas yang Anda simpan sendiri |
-| Layar | Tangkapan layar dan pratinjau aplikasi terbaru diblokir pada versi rilis |
-| Berkas backup | Diperiksa (format, jumlah baris, checksum SHA-256) sebelum apa pun diubah; PIN tidak ikut backup |
-| PIN | Disimpan sebagai hash PBKDF2 ber-salt, percobaan salah diberi jeda bertambah |
+| Android permissions | No internet, location, contacts, or storage. Camera only through the system photo picker when you scan a receipt (no camera permission). **Notifications**: permission is only requested if you turn reminders on in Settings; off by default. The manifest also contains `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` (normal permissions, no prompt) so scheduled reminders recover after a phone restart |
+| Network | None; no analytics, ads, or account |
+| Data | SQLite database in the app's private storage |
+| Google auto-backup | Disabled (`allowBackup=false`); backups only through files you save yourself |
+| Screen | Screenshots and the recent-apps preview are blocked in release builds |
+| Backup files | Checked (format, row counts, SHA-256 checksum) before anything changes; the PIN is not included in backups |
+| PIN | Stored as a salted PBKDF2 hash, wrong attempts get increasing delays |
 
-**Batasan yang perlu Anda tahu:** PIN hanya menahan orang di sekitar Anda, **bukan enkripsi**; HP yang di-root atau diakses secara forensik dapat membaca basis data. Berkas backup berbentuk JSON **tidak terenkripsi** — siapa pun yang memegang berkasnya bisa membaca isinya, jadi simpan di tempat aman. Tanpa internet berarti **tanpa sinkronisasi**: data hilang bila aplikasi dihapus atau HP rusak, jadi buat backup berkala.
+**Limitations you should know:** the PIN only holds back people around you, it is **not encryption**; a rooted or forensically accessed phone can read the database. A JSON backup file is **not encrypted** unless you enable password encryption — anyone holding the file can read it, so keep it somewhere safe. No internet means **no sync**: data is lost if the app is deleted or the phone breaks, so back up regularly.
 
-## Membangun sendiri
+## Build it yourself
 
-Prasyarat: Node 22, Rust stable, JDK 21, Android SDK + NDK. Cara termudah: biarkan GitHub Actions membangunnya (lihat [`docs/PUBLISH.md`](docs/PUBLISH.md)).
+Prerequisites: Node 22, Rust stable, JDK 21, Android SDK + NDK. Easiest: let GitHub Actions build it (see [`docs/PUBLISH.md`](docs/PUBLISH.md)).
 
 ```bash
 npm ci --ignore-scripts
 npm run build                                   # frontend
-cargo test --manifest-path src-tauri/Cargo.toml -p keuangan-core   # uji inti data (SQLite sungguhan)
+cargo test --manifest-path src-tauri/Cargo.toml -p keuangan-core   # data core tests (real SQLite)
 npm run tauri android init && python3 scripts/harden-android.py
 npm run tauri android build -- --apk --target aarch64
 ```
 
-## Struktur
+## Structure
 
 ```
-src/            frontend Svelte (CSS murni, font dan ikon tertanam lokal)
-src-tauri/      aplikasi Tauri v2
-  core/         seluruh logika data (SQLite), tanpa Tauri dan tanpa jaringan
-scripts/        pengerasan Android, pemeriksa izin/APK, pembuat keystore
-docs/           panduan publish dan screenshot README
+src/            Svelte frontend (pure CSS, locally embedded font and icons)
+src-tauri/      Tauri v2 app
+  core/         all data logic (SQLite), no Tauri and no network
+scripts/        Android hardening, permission/APK checker, keystore maker
+docs/           publishing guide and README screenshots
 ```
 
-## Yang masih kurang
+## Known gaps
 
-Jujur saja, ini yang belum ada / belum beres:
+Honestly, this is what is not there / not finished yet:
 
-- **Rilis pertama sedang disiapkan**: halaman Releases akan terisi setelah build pertama diterbitkan.
-- **Folder `e2e/` tidak ikut dalam paket sumber ini**, padahal `npm run e2e` dan panduan publish menyebutnya. Uji inti Rust (22 test) dan build frontend lulus, tetapi uji end-to-end UI belum bisa dijalankan dari paket ini.
-- **Backup tanpa enkripsi** tetap tersedia sebagai pilihan; aktifkan enkripsi kata sandi bila berkasnya disimpan di tempat yang bisa diakses orang lain. Lupa kata sandi berarti cadangan terenkripsi tidak bisa dipulihkan.
-- **Scan struk** membaca struk cetak yang jelas paling baik; struk pudar/berkerut bisa salah baca — karena itu hasilnya selalu bisa diperiksa dan diubah sebelum disimpan. Mesin OCR lokal menambah ukuran aplikasi sekitar 12 MB.
-- **Notifikasi** terkirim saat aplikasi dibuka/difokuskan dan lewat sistem bila izin diberikan; penjadwalan persis saat aplikasi tertutup lama belum dijamin di semua HP.
-- Belum ada sinkronisasi antar-perangkat (memang disengaja: tanpa internet), kategori pengeluaran bebas, dan mata uang selain Rupiah.
+- **The first release is being prepared**: the Releases page will fill in once the first build is published.
+- **The `e2e/` folder is not included in this source package**, even though `npm run e2e` and the publishing guide mention it. The Rust core tests and the frontend build pass, but UI end-to-end tests cannot be run from this package.
+- **Unencrypted backups** remain available as an option; enable password encryption if the file is stored where others can reach it. A forgotten password means an encrypted backup cannot be restored.
+- **Receipt scanning** reads clear printed receipts best; faded/creased receipts can be misread — which is why the result can always be reviewed and edited before saving. The local OCR engine adds about 12 MB to the app size.
+- **Notifications** are delivered when the app is opened/focused and through the system if permission is granted; exact scheduling while the app stays closed for a long time is not guaranteed on every phone.
+- No cross-device sync yet (deliberate: no internet), and no currency other than Rupiah. The interface language can be Bahasa Indonesia or English (Settings → Appearance → Language); some deeper screens are still being translated.
 
-## Melaporkan masalah keamanan
+## Reporting security issues
 
-Gunakan tab **Security > Report a vulnerability** di repositori ini (laporan privat) setelah repo publik dibuat. Jangan membuka isu publik berisi detail celah.
+Use the **Security > Report a vulnerability** tab in this repository (private report). Do not open a public issue containing vulnerability details.
 
-## Lisensi
+## License
 
-Proyek ini berlisensi **MIT** (lihat berkas `LICENSE`). Komponen pihak ketiga: font **Inter** (SIL OFL 1.1) dan ikon **Lucide** (ISC), berkas lisensinya ikut di repositori.
+This project is licensed under **MIT** (see the `LICENSE` file). Third-party components: the **Inter** font (SIL OFL 1.1) and **Lucide** icons (ISC); their license files are included in the repository.

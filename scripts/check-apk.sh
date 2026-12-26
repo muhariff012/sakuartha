@@ -13,7 +13,9 @@ BAD=""
 for perm in $PERMS; do case " $ALLOWED " in *" $perm "*) ;; *) BAD="$BAD $perm";; esac; done
 [ -z "$BAD" ] || { echo "izin terlarang:$BAD"; echo "GAGAL: APK meminta izin selain notifikasi"; exit 1; }
 echo "OK: izin hanya notifikasi (${PERMS:-tidak ada})"
-EXP="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -c 'exported.*=true' || true)"
+XMLTREE="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK")"
+echo "$XMLTREE" | grep -B5 'exported.*=true' | grep -E 'E: (activity|receiver|service|provider)|android:name' || true
+EXP="$(echo "$XMLTREE" | grep -c 'exported.*=true' || true)"
 [ "$EXP" -le 2 ] || { echo "GAGAL: $EXP komponen exported"; exit 1; }; echo "OK: komponen exported = $EXP (launcher + penerima notifikasi/boot)"
 "$AAPT2" dump badging "$APK" | grep -q application-debuggable && { echo "GAGAL: debuggable"; exit 1; }; echo "OK: tidak debuggable"
 XML="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK")"

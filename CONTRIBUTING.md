@@ -1,13 +1,13 @@
-# Berkontribusi ke SakuArtha
+# Contributing to SakuArtha
 
-Terima kasih sudah mau membantu. SakuArtha adalah pencatat keuangan pribadi yang sepenuhnya offline: tanpa akun, tanpa internet, tanpa analitik. Prinsip itu tidak boleh dilanggar kontribusi apa pun.
+Thank you for wanting to help. SakuArtha is a fully offline personal finance tracker: no account, no internet, no analytics. No contribution may violate that principle.
 
-## Aturan main
+## Ground rules
 
-- **Tanpa jaringan**: jangan menambahkan pemanggilan API, analitik, iklan, atau dependensi yang menghubungi server. Satu-satunya izin Android yang boleh adalah notifikasi opt-in.
-- **Data milik pengguna**: jangan mengubah format backup tanpa migrasi yang aman untuk backup lama.
-- **Bahasa**: antarmuka dan dokumentasi pengguna memakai Bahasa Indonesia.
-- **Uji**: perubahan logika data wajib disertai test di inti Rust; jalankan sebelum mengirim PR:
+- **No network**: do not add API calls, analytics, ads, or dependencies that contact a server. The only Android permission allowed is opt-in notifications.
+- **User data belongs to the user**: do not change the backup format without a safe migration for older backups.
+- **Language**: documentation is in English; the interface supports Bahasa Indonesia (default) and English (Settings → Appearance → Language). New user-facing strings should be added to both languages where the screen is already translated.
+- **Tests**: data-logic changes must come with tests in the Rust core; run these before sending a PR:
 
 ```bash
 npm ci --ignore-scripts
@@ -16,10 +16,10 @@ npm run test:receipt
 cargo test --manifest-path src-tauri/Cargo.toml -p keuangan-core
 ```
 
-## Alur
+## Workflow
 
-1. Buat isu dulu untuk perubahan besar, agar arahnya disepakati.
-2. Fork, buat cabang, kerjakan, pastikan test hijau.
-3. Kirim pull request dengan penjelasan perubahan dan cara mengujinya.
+1. Open an issue first for large changes so the direction can be agreed.
+2. Fork, create a branch, do the work, make sure the tests are green.
+3. Send a pull request explaining the change and how to test it.
 
-Laporan celah keamanan jangan dibuka sebagai isu publik — gunakan tab **Security > Report a vulnerability**.
+Do not report security vulnerabilities as public issues — use the **Security > Report a vulnerability** tab.
