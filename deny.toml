@@ -1,0 +1,26 @@
+[graph]
+targets = ["aarch64-linux-android", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+[advisories]
+version = 2
+yanked = "deny"
+# zbus_names/zvariant/zvariant_derive merged into zbus 6; they only remain as
+# transitive deps of zbus 5.19.1 (via tauri-plugin-notification 2.8.1 on Linux).
+# No safe upgrade exists yet; remove these ignores once the plugin drops zbus 5.
+ignore = [
+    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained, merged into zbus 6; transitive via zbus 5, no safe upgrade" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained, merged into zbus 6; transitive via zbus 5, no safe upgrade" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained, merged into zbus 6; transitive via zbus 5, no safe upgrade" },
+]
+[licenses]
+version = 2
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib", "MPL-2.0", "CC0-1.0", "0BSD", "BSL-1.0", "Unlicense"]
+[licenses.private]
+ignore = true
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
