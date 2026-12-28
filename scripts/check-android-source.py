@@ -12,6 +12,10 @@ need(main.find("uses-feature") is None, "tanpa uses-feature (Android TV dihapus)
 need(app.get(NS + "allowBackup") == "false", 'allowBackup="false"')
 exp = [c.get(NS + "name") for c in app if c.get(NS + "exported") == "true"]
 need(exp == [".MainActivity"], f"hanya MainActivity exported (ditemukan {exp})")
+TOOLS = "{http://schemas.android.com/tools}"
+pir = [c for c in app if "ProfileInstallReceiver" in (c.get(NS + "name") or "")]
+need(len(pir) == 1 and pir[0].get(NS + "exported") == "false" and pir[0].get(TOOLS + "replace") == "android:exported",
+     'ProfileInstallReceiver tertutup dengan tools:replace="android:exported"')
 paths = ET.parse(SRC / "main/res/xml/file_paths.xml").getroot()
 need(all(p.tag == "cache-path" for p in paths), "FileProvider tidak membuka penyimpanan eksternal/root")
 dbg = ET.parse(SRC / "debug/AndroidManifest.xml").getroot()
