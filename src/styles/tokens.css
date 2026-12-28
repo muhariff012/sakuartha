@@ -1,0 +1,144 @@
+/* GENERATED oleh build.py dari tokens.json. Jangan diedit; ubah tokens.json lalu jalankan: python3 build.py */
+:root {
+  color-scheme: light;
+  --color-bg: #f6f3ec;
+  --color-surface: #fffdf8;
+  --color-surface-2: #ece8dd;
+  --color-border: #dcd6c6;
+  --color-border-input: #7b7465;
+  --color-text: #1b1a16;
+  --color-text-muted: #58544a;
+  --color-accent: #5c6b66;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e2e9fb;
+  --color-income: #17693b;
+  --color-expense: #b3261e;
+  --color-success: #17693b;
+  --color-danger: #b3261e;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #f8e2dc;
+  --color-warning: #8a5300;
+  --color-warning-soft: #f7e8bf;
+  --color-need: #0b6f94;
+  --color-want: #8a3fc4;
+  --color-save: #01796F;
+  --color-chart-1: #5c6b66;
+  --color-chart-2: #01796F;
+  --color-chart-3: #b4510a;
+  --color-chart-4: #8a3fc4;
+  --color-chart-5: #b3261e;
+  --color-chart-6: #7d6500;
+  --color-chart-7: #0b6f94;
+  --color-chart-8: #5c6672;
+  --overlay: rgba(10,14,20,.48);
+  --shadow-sheet: 0 -2px 12px rgba(10,14,20,.18);
+  --shadow-fab: 0 2px 8px rgba(10,14,20,.28);
+  --font-sans: "Inter Variable", system-ui, Roboto, "Segoe UI", sans-serif;
+  --fs-xs: 0.75rem; --lh-xs: 1rem; --fw-xs: 500;
+  --fs-sm: 0.875rem; --lh-sm: 1.25rem; --fw-sm: 400;
+  --fs-base: 1rem; --lh-base: 1.5rem; --fw-base: 400;
+  --fs-lg: 1.25rem; --lh-lg: 1.75rem; --fw-lg: 600;
+  --fs-xl: 1.75rem; --lh-xl: 2.125rem; --fw-xl: 700;
+  --fs-display: 2rem; --lh-display: 2.375rem; --fw-display: 700;
+  --space-0: 0px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --motion-fast: 100ms; --motion-base: 160ms; --ease: cubic-bezier(.2,0,0,1);
+  --touch: 44px; --touch-comfort: 48px;
+  --appbar-h: 56px; --nav-h: 64px; --fab: 56px;
+  --content-max: 560px; --screen-pad: 16px;
+  /* Area aman: env() dari WebView, atau nilai dari sisi native (--native-inset-*) bila env() bernilai 0. */
+  --inset-top: max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px));
+  --inset-right: max(env(safe-area-inset-right, 0px), var(--native-inset-right, 0px));
+  --inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-inset-bottom, 0px));
+  --inset-left: max(env(safe-area-inset-left, 0px), var(--native-inset-left, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #12100d;
+    --color-surface: #1c1a16;
+    --color-surface-2: #282520;
+    --color-border: #38342c;
+    --color-border-input: #978f7d;
+    --color-text: #f2efe7;
+    --color-text-muted: #b3ac9b;
+    --color-accent: #8fa39c;
+    --color-on-accent: #0a1124;
+    --color-accent-soft: #1b2a50;
+    --color-income: #58c88d;
+    --color-expense: #ff8f86;
+    --color-success: #58c88d;
+    --color-danger: #ff8f86;
+    --color-on-danger: #1f0a08;
+    --color-danger-soft: #40201b;
+    --color-warning: #f2bc55;
+    --color-warning-soft: #3d2d0e;
+    --color-need: #5cc8f0;
+    --color-want: #c79bff;
+    --color-save: #4fd1a8;
+    --color-chart-1: #8fa39c;
+    --color-chart-2: #4fd1a8;
+    --color-chart-3: #ff9d57;
+    --color-chart-4: #c79bff;
+    --color-chart-5: #ff8f86;
+    --color-chart-6: #e5c653;
+    --color-chart-7: #5cc8f0;
+    --color-chart-8: #a0abb8;
+    --overlay: rgba(0,0,0,.64);
+    --shadow-sheet: 0 -2px 12px rgba(0,0,0,.5);
+    --shadow-fab: 0 2px 8px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #12100d;
+  --color-surface: #1c1a16;
+  --color-surface-2: #282520;
+  --color-border: #38342c;
+  --color-border-input: #978f7d;
+  --color-text: #f2efe7;
+  --color-text-muted: #b3ac9b;
+  --color-accent: #8fa39c;
+  --color-on-accent: #0a1124;
+  --color-accent-soft: #1b2a50;
+  --color-income: #58c88d;
+  --color-expense: #ff8f86;
+  --color-success: #58c88d;
+  --color-danger: #ff8f86;
+  --color-on-danger: #1f0a08;
+  --color-danger-soft: #40201b;
+  --color-warning: #f2bc55;
+  --color-warning-soft: #3d2d0e;
+  --color-need: #5cc8f0;
+  --color-want: #c79bff;
+  --color-save: #4fd1a8;
+  --color-chart-1: #8fa39c;
+  --color-chart-2: #4fd1a8;
+  --color-chart-3: #ff9d57;
+  --color-chart-4: #c79bff;
+  --color-chart-5: #ff8f86;
+  --color-chart-6: #e5c653;
+  --color-chart-7: #5cc8f0;
+  --color-chart-8: #a0abb8;
+  --overlay: rgba(0,0,0,.64);
+  --shadow-sheet: 0 -2px 12px rgba(0,0,0,.5);
+  --shadow-fab: 0 2px 8px rgba(0,0,0,.6);
+}
+@media (max-width: 359px) {
+  :root { --screen-pad: 12px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --appbar-h: 48px; --nav-h: 52px; }
+}
