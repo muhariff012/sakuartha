@@ -8,7 +8,7 @@ on:
         description: "Versi tanpa awalan v (mis. 0.1.0)"
         required: true
 concurrency:
-  group: release
+  group: release-android  # grup terpisah: antrean persetujuan satu workflow tidak membatalkan yang lain
   cancel-in-progress: false
 jobs:
   build:
