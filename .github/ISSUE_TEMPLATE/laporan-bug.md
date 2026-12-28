@@ -1,20 +1,20 @@
 ---
-name: Laporan bug
-about: Laporkan perilaku aplikasi yang salah atau tidak sesuai harapan
+name: Bug report
+about: Report app behavior that is wrong or unexpected
 title: "[Bug] "
 labels: bug
 ---
 
-**Versi aplikasi** (mis. v0.1.0):
-**Perangkat & sistem** (mis. Android 14 / Windows 11 / Ubuntu 24.04):
+**App version** (e.g. v0.1.0):
+**Device & system** (e.g. Android 14 / Windows 11 / Ubuntu 24.04):
 
-**Langkah reproduksi**
+**Steps to reproduce**
 1.
 2.
 3.
 
-**Yang diharapkan**
+**Expected**
 
-**Yang terjadi**
+**Actual**
 
-**Screenshot** (bila ada; hapus data keuangan pribadi dulu)
+**Screenshot** (if any; remove personal finance data first)

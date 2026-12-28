@@ -1,98 +1,98 @@
-# Dari kode ke APK yang bisa dipakai semua orang (lewat GitHub)
+# From code to an APK anyone can use (via GitHub)
 
-Seluruh langkah bisa dilakukan **dari browser**, tanpa git atau terminal (kecuali satu perintah untuk membuat kunci).
+Every step can be done **from the browser**, with no git or terminal (except one command to create the signing key).
 
-## Memakai ZIP dari saya
-GitHub **tidak** mengekstrak ZIP saat diunggah lewat web. Ekstrak dulu di komputer Anda, lalu seret **isinya** (lihat langkah 1). Disediakan dua paket yang masing-masing di bawah batas 100 berkas: `unggah-1-dari-2.zip` dan `unggah-2-dari-2.zip`. Ekstrak keduanya ke folder yang sama atau terpisah, lalu seret isi tiap folder satu per satu.
+## Using the ZIP packages
+GitHub does **not** extract a ZIP uploaded through the web. Extract it on your computer first, then drag in **its contents** (see step 1). Two packages are provided, each under the 100-file limit: `sakuartha-semua-rapi-1-dari-2-siap-unduh.zip` and `sakuartha-semua-rapi-2-dari-2-siap-unduh.zip`. Extract both (into the same folder or separate ones), then upload the contents of each one in turn.
 
-## 0. Cek dulu isi folder proyek
-Sebelum mengunggah, pastikan ada: `src/`, `src-tauri/` (dengan `core/`), `scripts/`, `e2e/`, `.github/workflows/`, `package.json`, `package-lock.json`, `index.html`, `vite.config.js`, `README.md`. **Jika `src/` atau `.github/` tidak ada, jangan diunggah dulu.** Jangan sertakan `node_modules`, `dist`, `target`.
+## 0. Check the project folder first
+Before uploading, make sure these exist: `src/`, `src-tauri/` (with `core/`), `scripts/`, `.github/workflows/`, `package.json`, `package-lock.json`, `index.html`, `vite.config.js`, `README.md`. **If `src/` or `.github/` is missing, do not upload yet.** Never include `node_modules`, `dist`, or `target`.
 
-## 1. Buat repositori dan unggah (drag and drop)
-1. github.com > **New repository**. Nama `sakuartha`, pilih **Private** dulu. **Jangan** centang README/.gitignore/license. **Create**.
-2. Di halaman repo: **uploading an existing file**. Seret **isi** folder proyek (bukan folder pembungkusnya).
-3. Batas web GitHub: **100 berkas per unggahan**, 25 MB per berkas, folder kosong tidak ikut. Karena itu unggah dalam **2 gelombang**: (a) `.github`, `scripts`, `e2e`, `docs`, dan berkas di akar; (b) `src` dan `src-tauri`. Tulis pesan commit, klik **Commit changes** setiap gelombang.
-4. **Folder `.github` sering tidak ikut** (dianggap tersembunyi). Macbook: Finder tekan `Cmd+Shift+.`. Windows: tampilkan item tersembunyi. Bila tetap tidak ikut: **Add file > Create new file**, ketik nama `.github/workflows/ci.yml`, tempel isinya, commit; ulangi untuk tiap workflow.
+## 1. Create the repository and upload (drag and drop)
+1. github.com > **New repository**. Name it `sakuartha`, choose **Private** first. Do **not** tick README/.gitignore/license. **Create**.
+2. On the repo page: **uploading an existing file**. Drag in the **contents** of the project folder (not the wrapping folder).
+3. GitHub web limits: **100 files per upload**, 25 MB per file, empty folders are skipped. That is why the upload goes in **2 waves**: (a) `.github`, `scripts`, `docs`, and the root files; (b) `src`, `src-tauri`, `public`, and `test`. Write a commit message and click **Commit changes** for each wave.
+4. **The `.github` folder often gets left out** (it is treated as hidden). Mac: press `Cmd+Shift+.` in Finder. Windows: show hidden items. If it still does not go through: **Add file > Create new file**, type the name `.github/workflows/ci.yml`, paste its contents, commit; repeat for each workflow.
 
-## 2. Buat kunci tanda tangan (sekali, di komputer Anda)
-Android hanya memasang APK yang bertanda tangan. Kunci ini adalah identitas aplikasi.
+## 2. Create the signing key (once, on your computer)
+Android only installs signed APKs. This key is the app's identity.
 ```bash
 keytool -genkeypair -v -keystore keuangan-release.jks -alias keuangan -keyalg RSA -keysize 4096 -validity 10000
 ```
-**Cadangkan berkas `.jks` dan kata sandinya di tempat aman, di luar GitHub.** Bila hilang, pembaruan tidak bisa dipasang di atas versi lama.
+**Back up the `.jks` file and its passwords somewhere safe, outside GitHub.** If they are lost, updates cannot be installed over the old version.
 
-## 3. Pasang rahasia
-Repo > **Settings > Environments > New environment**, nama **`release`**. Aktifkan **Required reviewers** (diri Anda). Di **Environment secrets** tambahkan:
+## 3. Install the secrets
+Repo > **Settings > Environments > New environment**, name it **`release`**. Enable **Required reviewers** (yourself). Under **Environment secrets** add:
 
-| Nama | Isi |
+| Name | Value |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | isi `.jks` yang di-base64 (macOS/Linux: `base64 -w0 keuangan-release.jks`; Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("keuangan-release.jks"))`) |
-| `ANDROID_KEYSTORE_PASSWORD` | kata sandi keystore |
+| `ANDROID_KEYSTORE_BASE64` | the `.jks` file base64-encoded (macOS/Linux: `base64 -w0 keuangan-release.jks`; Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("keuangan-release.jks"))`) |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
 | `ANDROID_KEY_ALIAS` | `keuangan` |
-| `ANDROID_KEY_PASSWORD` | kata sandi kunci |
+| `ANDROID_KEY_PASSWORD` | key password |
 
-## 4. Bangun APK
-Tab **Actions > Android release > Run workflow**, isi **versi** (mis. `0.1.0`). Setujui saat diminta (reviewer). Build pertama sekitar 20 sampai 40 menit. Workflow membangun, menandatangani, **menolak APK yang meminta izin selain notifikasi** (hanya `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` yang boleh; izin internet dan lainnya ditolak), membuat `SHA256SUMS`, lalu membuat **draf rilis**.
+## 4. Build the APK
+Tab **Actions > Android release > Run workflow**, enter the **version** (e.g. `0.1.0`). Approve when asked (reviewer). The first build takes about 20 to 40 minutes. The workflow builds, signs, **rejects any APK that requests permissions other than notifications** (only `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, and `WAKE_LOCK` are allowed; internet and everything else are rejected), creates `SHA256SUMS`, and then creates a **draft release**.
 
-## 5. Terbitkan untuk semua orang
-1. Repo > **Releases** > buka draf `v0.1.0`. Periksa berkas APK dan `SHA256SUMS`.
-2. **Publish release**. Alamat tetap untuk dibagikan: `https://github.com/muhariff012/sakuartha/releases/latest`.
-3. Bila repo masih Private, hanya orang yang Anda undang yang dapat mengunduh. Agar **semua orang** bisa: lihat langkah 6.
+## 5. Publish for everyone
+1. Repo > **Releases** > open the `v0.1.0` draft. Check the APK file and `SHA256SUMS`.
+2. **Publish release**. The permanent address to share: `https://github.com/muhariff012/sakuartha/releases/latest`.
+3. While the repo is Private, only people you invite can download. To let **everyone** download: see step 6.
 
-## 6. Jadikan repo publik (daftar periksa)
-- [x] Lisensi **MIT** (`LICENSE` sudah ada di repo).
-- [x] Nama, ikon, dan ID aplikasi: SakuArtha (`app.sakuartha.offline`).
-- [ ] Periksa tidak ada rahasia di repo (keystore tidak boleh ada; `.gitignore` sudah menolak `*.jks`).
-- [ ] **Settings > Code security**: aktifkan *Private vulnerability reporting*, *Dependabot alerts*, *Secret scanning*.
-- [ ] **Settings > Branches**: lindungi `main` (wajib pull request dan CI hijau).
+## 6. Make the repo public (checklist)
+- [x] **MIT** license (`LICENSE` is already in the repo).
+- [x] App name, icon, and ID: SakuArtha (`app.sakuartha.offline`).
+- [ ] Check there are no secrets in the repo (the keystore must never be there; `.gitignore` already rejects `*.jks`).
+- [ ] **Settings > Code security**: enable *Private vulnerability reporting*, *Dependabot alerts*, *Secret scanning*.
+- [ ] **Settings > Branches**: protect `main` (require pull requests and green CI).
 - [ ] **Settings > General > Danger Zone > Change visibility > Public**.
 
-Catatan: atestasi asal-usul APK (`gh attestation verify`) hanya tersedia di repo publik.
+Note: APK provenance attestation (`gh attestation verify`) is only available on public repos.
 
-## 7. Memperbarui versi
-Ubah `version` di `package.json`, `src-tauri/tauri.conf.json`, dan `src-tauri/Cargo.toml` (ikon pensil di web GitHub), lalu ulangi langkah 4 dan 5 dengan **kunci yang sama**. Pengguna cukup memasang APK baru di atas yang lama; data tetap.
+## 7. Updating the version
+Change `version` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` (pencil icon on the GitHub web), then repeat steps 4 and 5 with the **same key**. Users just install the new APK over the old one; their data stays.
 
-## Membuat installer Windows (.exe)
-Actions > **Windows build** > Run workflow > isi versi yang sama. Hasilnya otomatis dilampirkan ke draf rilis yang sama dengan APK. Installer tidak bertanda tangan, jadi SmartScreen memperingatkan (wajar).
+## Building the Windows installer (.exe)
+Actions > **Windows build** > Run workflow > enter the same version. The result is attached automatically to the same draft release as the APK. The installer is unsigned, so SmartScreen will warn (that is normal).
 
-## Membuat paket Linux (AppImage, .deb, .rpm)
-Actions > **Linux build** > Run workflow > isi versi yang sama. Hasilnya otomatis dilampirkan ke draf rilis yang sama, berupa tiga berkas x86_64 plus `SHA256SUMS-linux`:
+## Building the Linux packages (AppImage, .deb, .rpm)
+Actions > **Linux build** > Run workflow > enter the same version. The result is attached automatically to the same draft release, as three x86_64 files plus `SHA256SUMS-linux`:
 
-| Berkas | Untuk siapa |
+| File | Who it is for |
 | --- | --- |
-| `sakuartha-<versi>-linux-x86_64.AppImage` | semua distro Linux x86_64, tanpa instalasi (paling mudah dibagikan) |
-| `sakuartha-<versi>-linux-x86_64.deb` | Ubuntu 22.04+/Debian 12+ dan turunannya (Mint, Pop!_OS, dll.) |
-| `sakuartha-<versi>-linux-x86_64.rpm` | Fedora dan keluarga RPM lain |
+| `sakuartha-<version>-linux-x86_64.AppImage` | every x86_64 Linux distro, no installation (easiest to share) |
+| `sakuartha-<version>-linux-x86_64.deb` | Ubuntu 22.04+/Debian 12+ and derivatives (Mint, Pop!_OS, etc.) |
+| `sakuartha-<version>-linux-x86_64.rpm` | Fedora and other RPM families |
 
-Paket dibangun di Ubuntu 22.04 agar bisa jalan di distro yang lebih tua; jangan menaikkan versi runner di `linux-build.yml` tanpa alasan kompatibilitas. Sama seperti workflow lain, workflow ini **menolak menimpa rilis yang sudah terbit** — ia hanya menambah aset ke draf. Bila repo publik, ketiga berkas juga mendapat atestasi asal-usul build (`gh attestation verify <berkas> --repo muhariff012/sakuartha`).
+The packages are built on Ubuntu 22.04 so they run on older distros; do not raise the runner version in `linux-build.yml` without a compatibility reason. Like the other workflows, this one **refuses to overwrite an already published release** — it only adds assets to a draft. On a public repo, all three files also get build provenance attestation (`gh attestation verify <file> --repo muhariff012/sakuartha`).
 
-### Cara pengguna menjalankan di Linux
-**AppImage** (tanpa instalasi): unduh, beri izin eksekusi, jalankan.
+### How users run it on Linux
+**AppImage** (no installation): download, make it executable, run it.
 ```bash
-chmod +x sakuartha-<versi>-linux-x86_64.AppImage
-./sakuartha-<versi>-linux-x86_64.AppImage
+chmod +x sakuartha-<version>-linux-x86_64.AppImage
+./sakuartha-<version>-linux-x86_64.AppImage
 ```
-Bila muncul galat soal FUSE (`dlopen(): error loading libfuse.so.2`), pasang FUSE 2 sekali saja — Ubuntu 22.04/Debian 12: `sudo apt install libfuse2`; Ubuntu 24.04+: `sudo apt install libfuse2t64` — atau jalankan tanpa FUSE: `./sakuartha-<versi>-linux-x86_64.AppImage --appimage-extract-and-run`.
+If an FUSE error appears (`dlopen(): error loading libfuse.so.2`), install FUSE 2 once — Ubuntu 22.04/Debian 12: `sudo apt install libfuse2`; Ubuntu 24.04+: `sudo apt install libfuse2t64` — or run without FUSE: `./sakuartha-<version>-linux-x86_64.AppImage --appimage-extract-and-run`.
 
-**.deb** (terpasang seperti aplikasi biasa, muncul di menu aplikasi):
+**.deb** (installed like a regular app, appears in the app menu):
 ```bash
-sudo apt install ./sakuartha-<versi>-linux-x86_64.deb
+sudo apt install ./sakuartha-<version>-linux-x86_64.deb
 ```
-Pakai `apt install ./...` (bukan `dpkg -i`) agar dependensi sistem (WebKitGTK 4.1, GTK 3) ikut terpasang otomatis.
+Use `apt install ./...` (not `dpkg -i`) so the system dependencies (WebKitGTK 4.1, GTK 3) are installed automatically.
 
 **.rpm**:
 ```bash
-sudo dnf install ./sakuartha-<versi>-linux-x86_64.rpm
+sudo dnf install ./sakuartha-<version>-linux-x86_64.rpm
 ```
 
-Memperbarui versi di Linux cukup memasang berkas baru di atas yang lama (AppImage: ganti berkasnya); data tetap karena tersimpan di folder data pengguna, bukan di dalam paket.
+Updating on Linux is just installing the new file over the old one (AppImage: replace the file); data stays because it lives in the user's data folder, not inside the package.
 
-## Masalah umum
-| Gejala | Penyebab dan solusi |
+## Common problems
+| Symptom | Cause and fix |
 | --- | --- |
-| Build merah | Buka run > langkah yang merah > salin log; biasanya versi SDK/NDK atau satu berkas hilang |
-| "Aplikasi tidak terpasang" | tanda tangan berbeda dari versi terpasang, atau versi lebih rendah; hapus versi lama (data ikut hilang, backup dulu) |
-| Play Protect memperingatkan | wajar untuk APK di luar Play Store; pilih Tetap instal |
-| Gagal di HP lama | HP 32-bit tidak didukung (hanya arm64) |
-| AppImage tidak mau jalan | belum `chmod +x`, atau FUSE 2 belum terpasang (lihat bagian Linux di atas); arsitektur harus x86_64 |
-| .deb gagal dependensi | pasang dengan `sudo apt install ./berkas.deb`, bukan `dpkg -i`; butuh Ubuntu 22.04+/Debian 12+ (WebKitGTK 4.1) |
+| Red build | Open the run > the red step > copy the log; usually an SDK/NDK version or one missing file |
+| "App not installed" | different signature from the installed version, or a lower version; remove the old version first (its data goes too, back up first) |
+| Play Protect warns | normal for APKs outside the Play Store; choose Install anyway |
+| Fails on an old phone | 32-bit phones are not supported (arm64 only) |
+| AppImage will not run | not `chmod +x` yet, or FUSE 2 is not installed (see the Linux section above); the architecture must be x86_64 |
+| .deb dependency failure | install with `sudo apt install ./file.deb`, not `dpkg -i`; needs Ubuntu 22.04+/Debian 12+ (WebKitGTK 4.1) |

@@ -1,15 +1,14 @@
-[usulan-fitur.md](https://github.com/user-attachments/files/36747833/usulan-fitur.md)
 ---
-name: Usulan fitur
-about: Usulkan fitur atau perbaikan
-title: "[Fitur] "
+name: Feature request
+about: Suggest a feature or improvement
+title: "[Feature] "
 labels: enhancement
 ---
 
-**Masalah yang ingin diselesaikan**
+**Problem to solve**
 
-**Usulan solusi**
+**Proposed solution**
 
-**Alternatif yang sudah dipertimbangkan**
+**Alternatives considered**
 
-Catatan: SakuArtha sepenuhnya offline tanpa akun; usulan yang membutuhkan server/internet kemungkinan tidak diterima.
+Note: SakuArtha is fully offline with no account; suggestions that need a server/internet will likely not be accepted.
