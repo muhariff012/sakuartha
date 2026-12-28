@@ -22,7 +22,7 @@
     "tesseract.js-core": "7.0.0"
   },
   "devDependencies": {
-    "@sparticuz/chromium": "158.0.0",
+    "@sparticuz/chromium": "158.0.1",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tauri-apps/cli": "2.13.0",
     "puppeteer-core": "25.19.0",
