@@ -33,7 +33,7 @@ export const HELP_TOPICS = [
     id: 'kuota', icon: 'percent', title: 'Kuota 50/30/20 itu apa?',
     body: [
       'Setiap pemasukan bulan ini dibagi jadi tiga kelompok: Kebutuhan, Keinginan, dan Tabungan. Rasio awalnya 50% / 30% / 20%, bisa kamu ubah di Pengaturan (total harus 100%).',
-      'Contoh: pemasukan Rp5.000.000 sebulan berarti kuota Kebutuhan Rp2.500.000, Keinginan Rp1.500.000, dan target Tabungan Rp1.000.000.',
+      'Kuota tiap kelompok dihitung otomatis dari pemasukan yang kamu catat bulan ini, mengikuti rasio yang kamu atur.',
       'Kuota Kebutuhan dan Keinginan berkurang saat kamu mencatat pengeluaran. Kuota Tabungan berbeda: ia terisi saat kamu menyetor ke tujuan (lihat topik Tabungan & tujuan).',
       'Kuota hanya panduan, bukan larangan. Melebihi kuota tidak dilarang aplikasi — kamu hanya diberi tahu.',
     ],

@@ -16,7 +16,6 @@
   let walletName = $state(firstWallet?.name ?? 'Tunai'), walletKind = $state(firstWallet?.kind ?? 'cash'), opening = $state(firstWallet?.opening_balance ?? 0);
   const total = $derived(ratio.need + ratio.want + ratio.save);
   const titles = { 2: 'Siapa namamu?', 3: 'Cara membagi uang', 4: 'Atur anggaran', 5: 'Dompet pertamamu', 6: 'Siap mulai' };
-  const example = 5_000_000;
 
   async function finish() {
     saving = true; error = '';
@@ -66,7 +65,7 @@
         </div>
       {/each}
     </div>
-    <p class="hint">Contoh pemasukan {rp(example)} sebulan: Kebutuhan {rp(example * 50 / 100)}, Keinginan {rp(example * 30 / 100)}, Tabungan {rp(example * 20 / 100)}. Kuota Tabungan terisi saat kamu menyetor ke tujuan di menu Rencana.</p>
+    <p class="hint">Kuota dihitung dari pemasukan yang kamu catat. Kuota Tabungan terisi saat kamu menyetor ke tujuan di menu Rencana.</p>
     <button type="button" class="btn btn--lg btn--block" onclick={() => (step = 4)} data-testid="ob-next-concept">Paham, lanjut</button>
   {:else if step === 4}
     <div class="stack-8"><h2 class="t-xl">Atur rasionya</h2><p class="muted">Tentukan persen untuk Kebutuhan, Keinginan, dan Tabungan. Totalnya harus 100%. Bawaan 50/30/20 cocok untuk kebanyakan orang.</p></div>

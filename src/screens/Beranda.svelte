@@ -120,7 +120,7 @@
       </button>
       <button type="button" class="fm-avatar" aria-label="Buka profil" onclick={() => go('/lainnya/profil')}>
         {#if app.settings.profile_photo}<img src={app.settings.profile_photo} alt="" />
-        {:else}<span aria-hidden="true">{(name.trim()[0] ?? '?').toUpperCase()}</span>{/if}
+        {:else if name.trim()}<span aria-hidden="true">{name.trim()[0].toUpperCase()}</span>{:else}<Icon name="wallet" size="icon--sm" />{/if}
       </button>
     </span>
   </header>
@@ -226,7 +226,7 @@
       <button type="button" class="fm-insight rise" style="--d:240ms" onclick={() => go('/laporan')}>
         <span class="fm-insight__icon"><Icon name="sparkles" /></span>
         <span class="fm-insight__text">
-          <span class="fm-insight__kicker">Wawasan untukmu · dihitung di perangkat ini</span>
+          <span class="fm-insight__kicker">Wawasan untukmu</span>
           <span class="fm-insight__title">{topInsight.title}</span>
           <span class="fm-insight__body">{topInsight.body}</span>
         </span>

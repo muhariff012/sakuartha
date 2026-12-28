@@ -290,7 +290,7 @@
 
     <div class="field">
       <label class="field__label" for="struk-items">Item (ringkasan, bisa diedit)</label>
-      <textarea id="struk-items" class="input input--area" bind:value={itemsText} rows="4" placeholder="Satu item per baris, misalnya: Beras 5kg — Rp68.500"></textarea>
+      <textarea id="struk-items" class="input input--area" bind:value={itemsText} rows="4" placeholder="Satu item per baris: nama item — nominal"></textarea>
     </div>
 
     {#if parsed}

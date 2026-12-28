@@ -75,7 +75,7 @@
 
   <div class="field">
     <label class="field__label" for="pf-name">Nama</label>
-    <input id="pf-name" class="input" bind:value={name} maxlength="40" autocomplete="off" placeholder="Misalnya: Raka" />
+    <input id="pf-name" class="input" bind:value={name} maxlength="40" autocomplete="off" placeholder="Nama panggilanmu" />
     <span class="hint">Nama ini dipakai pada sapaan di Beranda.</span>
   </div>
   <div class="field">
