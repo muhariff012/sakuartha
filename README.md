@@ -4,7 +4,7 @@
 
 **SakuArtha** — from *saku* (pocket/wallet) and *artha* (wealth): wealth kept safely in your own pocket. A sibling of KalaArtha.
 
-A personal finance tracker for **Android, Windows, and Linux** that **works completely offline**. Record income and expenses, scan shopping receipts, watch your remaining 50/30/20 quotas, and manage wallets, savings goals, and bills — all data stays on your device and is never sent anywhere. No account, no ads, no analytics. The only permission it may ask for is **notifications**, and only if you turn reminders on yourself in Settings (off by default).
+A personal finance tracker for **Android, Windows, and Linux** that **works offline**. Record income and expenses, scan shopping receipts, watch your remaining 50/30/20 quotas, and manage wallets, savings goals, and bills — all financial data stays on your device and is never sent anywhere. No account, no ads, no analytics. The only network use is optional: if you switch the display currency to US Dollar (USD) in Settings, the app first asks you to go online and fetches the USD/IDR rate (Frankfurter/ECB, falling back to ExchangeRate-API) — no financial data is sent. Notifications are only requested if you turn reminders on yourself in Settings (off by default).
 
 ## Screenshots
 
@@ -13,6 +13,10 @@ A personal finance tracker for **Android, Windows, and Linux** that **works comp
 | Home & 50/30/20 quotas | Receipt scan: review & edit first | Savings calendar |
 |---|---|---|
 | ![Mobile home](docs/screenshot/02-beranda.png) | ![Editable receipt scan result](docs/screenshot/scan-struk-form.png) | ![Savings calendar](docs/screenshot/kalender-tabungan.png) |
+
+| Insights: spending rhythm line chart (green income, red expenses, gradient fill) |
+|---|
+| ![Insights report with green and red line chart](docs/screenshot/05-laporan.png) |
 
 **Desktop/Linux** layout (sidebar, two columns, wide window):
 
@@ -39,13 +43,14 @@ Screenshots are taken from the running app with sample data.
 - **Optional local notifications** (off by default): bill due dates, nearly-full quotas, and periodic backup reminders, without internet. Notification permission is only requested when you turn it on in Settings; reminders also always show on Home.
 - **Concept help** inside the app explains quotas, Needs vs Wants, savings/goals, and backup/PIN.
 - **Transfers between wallets** (not income/expense, quotas unchanged), **recurring transactions** daily/weekly/monthly with confirmation before recording, **custom categories + per-category budgets**, and locally compressed transaction **photo attachments**.
-- **Line chart** of income vs expenses in Reports, an animated **savings chicken**, and a tidy **Excel download** (.xlsx) with Summary, Transactions, and Per Month sheets.
+- **Spending rhythm line chart** in Insights/Reports: income as a green line and expenses as a red line, each with a soft gradient fill underneath, plus an animated **savings chicken** and a tidy **Excel download** (.xlsx) with Summary, Transactions, and Per Month sheets.
 - **Back up and restore** to your own JSON file, optionally **password-encrypted** (older unencrypted backups can still be restored), including an on-device emergency backup, with checks before any data changes.
 - **Different layout per device**: Android/mobile uses one-column bottom navigation; desktop/Linux uses a sidebar and two columns (Ctrl+K shortcut to Record). Screen transitions animate smoothly and respect the reduce-motion setting.
 - **Profile**: change your profile photo (camera/gallery, compressed locally, included in backups), name (the Home greeting follows), and **financial motivation / vision & mission** shown on Profile and briefly on Home.
 - **Reset data** in Settings with a two-stage warning: offered a backup and Excel report download first, then an understanding confirmation (checkbox + type RESET) before all data is deleted and the app returns to the start screen (theme and language are kept).
 - Optional **PIN lock** (4–6 digits, retry backoff), Light/Dark/follow-system themes.
-- **Language**: **Bahasa Indonesia** (default) or **English**, switchable in Settings → Appearance → Language. Settings, the main menu, and date/number formats follow your choice; currency stays Rupiah (IDR). The choice is stored on-device and included in backups.
+- **Display currency**: **Rupiah (IDR)** or **US Dollar (USD)** in Settings → General → Currency. Data and amount entry stay in Rupiah; USD is a converted display. Choosing USD or refreshing the rate shows an alert and requires going online once to fetch an accurate USD/IDR rate (Frankfurter/ECB, falling back to ExchangeRate-API; no financial data is sent). After converting you can go offline using the last rate (shown with its source and date), and switching back to Rupiah also works offline.
+- **Language**: **Bahasa Indonesia** (default) or **English**, switchable in Settings → Appearance → Language. Settings, the main menu, and date/number formats follow your choice; amounts are stored in Rupiah (IDR); the display currency can be Rupiah or US Dollar (USD, converted with an online-fetched rate). The choice is stored on-device and included in backups.
 
 ## Quick start
 
@@ -53,7 +58,7 @@ Screenshots are taken from the running app with sample data.
 2. Record your first income with the **Record** button so this month's quotas are calculated.
 3. For every expense, tap **Record**, enter the amount, choose **Needs** or **Wants**, then **Save**.
 4. Create savings goals and bills in **Plan**; goal deposits reduce the source wallet and fill the Savings quota. Expenses can also be recorded via **Scan receipt** on Home.
-5. Periodically make a backup in **More > Back up and restore** and keep the file somewhere safe. Without internet there is no sync: the backup file is the only copy of your data.
+5. Periodically make a backup in **More > Back up and restore** and keep the file somewhere safe. There is no cloud sync: the backup file is the only copy of your data.
 
 ## Install on your phone (once a release is available)
 
@@ -83,7 +88,7 @@ Download from the Releases page. AppImage: `chmod +x sakuartha-<version>-linux-x
 
 | Topic | Reality |
 | --- | --- |
-| Android permissions | No internet, location, contacts, or storage. Camera only through the system photo picker when you scan a receipt (no camera permission). **Notifications**: permission is only requested if you turn reminders on in Settings; off by default. The manifest also contains `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` (normal permissions, no prompt) so scheduled reminders recover after a phone restart |
+| Android permissions | Internet only to fetch the USD/IDR rate when you choose the USD display or refresh the rate; no location, contacts, or storage. Camera only through the system photo picker when you scan a receipt (no camera permission). **Notifications**: permission is only requested if you turn reminders on in Settings; off by default. The manifest also contains `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` (normal permissions, no prompt) so scheduled reminders recover after a phone restart |
 | Network | None; no analytics, ads, or account |
 | Data | SQLite database in the app's private storage |
 | Google auto-backup | Disabled (`allowBackup=false`); backups only through files you save yourself |
@@ -91,7 +96,7 @@ Download from the Releases page. AppImage: `chmod +x sakuartha-<version>-linux-x
 | Backup files | Checked (format, row counts, SHA-256 checksum) before anything changes; the PIN is not included in backups |
 | PIN | Stored as a salted PBKDF2 hash, wrong attempts get increasing delays |
 
-**Limitations you should know:** the PIN only holds back people around you, it is **not encryption**; a rooted or forensically accessed phone can read the database. A JSON backup file is **not encrypted** unless you enable password encryption — anyone holding the file can read it, so keep it somewhere safe. No internet means **no sync**: data is lost if the app is deleted or the phone breaks, so back up regularly.
+**Limitations you should know:** the PIN only holds back people around you, it is **not encryption**; a rooted or forensically accessed phone can read the database. A JSON backup file is **not encrypted** unless you enable password encryption — anyone holding the file can read it, so keep it somewhere safe. No cloud account means **no sync**: data is lost if the app is deleted or the phone breaks, so back up regularly.
 
 ## Build it yourself
 
@@ -124,7 +129,7 @@ Honestly, this is what is not there / not finished yet:
 - **Unencrypted backups** remain available as an option; enable password encryption if the file is stored where others can reach it. A forgotten password means an encrypted backup cannot be restored.
 - **Receipt scanning** reads clear printed receipts best; faded/creased receipts can be misread — which is why the result can always be reviewed and edited before saving. The local OCR engine adds about 12 MB to the app size.
 - **Notifications** are delivered when the app is opened/focused and through the system if permission is granted; exact scheduling while the app stays closed for a long time is not guaranteed on every phone.
-- No cross-device sync yet (deliberate: no internet), and no currency other than Rupiah. The interface language can be Bahasa Indonesia or English (Settings → Appearance → Language); some deeper screens are still being translated.
+- No cross-device sync yet. Display currency is Rupiah or US Dollar (USD conversion only; data and amount entry stay in Rupiah, and choosing USD requires going online once to fetch an accurate rate). The interface language can be Bahasa Indonesia or English (Settings → Appearance → Language); some deeper screens are still being translated.
 
 ## Reporting security issues
 
