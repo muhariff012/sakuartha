@@ -8,11 +8,11 @@ set -euo pipefail
 APK="${1:?pemakaian: check-apk.sh app.apk [batas_KB]}"; LIMIT="${2:-10240}"
 AAPT2="$(ls -d "${ANDROID_HOME:?set ANDROID_HOME}"/build-tools/*/aapt2 | sort -V | tail -1)"
 PERMS="$("$AAPT2" dump permissions "$APK" | grep -E '^uses-permission' | sed -E "s/.*name='([^']+)'.*/\1/" | grep -v 'DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' || true)"
-ALLOWED="android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED android.permission.WAKE_LOCK"
+ALLOWED="android.permission.INTERNET android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED android.permission.WAKE_LOCK"
 BAD=""
 for perm in $PERMS; do case " $ALLOWED " in *" $perm "*) ;; *) BAD="$BAD $perm";; esac; done
 [ -z "$BAD" ] || { echo "izin terlarang:$BAD"; echo "GAGAL: APK meminta izin selain notifikasi"; exit 1; }
-echo "OK: izin hanya notifikasi (${PERMS:-tidak ada})"
+echo "OK: izin hanya internet kurs USD + notifikasi (${PERMS:-tidak ada})"
 XMLTREE="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK")"
 echo "$XMLTREE" | grep -B5 'exported.*=true' | grep -E 'E: (activity|receiver|service|provider)|android:name' || true
 EXP="$(echo "$XMLTREE" | grep -c 'exported.*=true' || true)"

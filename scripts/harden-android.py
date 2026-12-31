@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Mengeraskan proyek Android hasil `tauri android init`. Idempoten. Dijalankan otomatis oleh workflow rilis.
- - hapus izin INTERNET (aplikasi 100% offline); varian debug mendapat overlay sendiri
+ - izin INTERNET dipertahankan HANYA untuk mengambil kurs USD/IDR saat pengguna memilih tampilan USD/menyegarkan kurs; tanpa itu aplikasi offline
  - hapus dukungan Android TV; allowBackup="false"; rilis: cleartext ditolak + hanya CA sistem; FLAG_SECURE
  - persempit FileProvider (template membuka SELURUH penyimpanan eksternal dan cache)
  - tutup ProfileInstallReceiver bawaan Gradle (exported=false) agar hanya MainActivity yang terbuka"""
-import re, sys
+import re, shutil, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "src-tauri/gen/android/app/src"
@@ -12,7 +12,8 @@ MAIN = A / "main/AndroidManifest.xml"
 if not MAIN.exists(): sys.exit("Manifest tidak ditemukan. Jalankan dulu: npm run tauri android init")
 def write(p, t): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t)
 m = MAIN.read_text()
-m = re.sub(r'[ \t]*<uses-permission android:name="android\.permission\.INTERNET" />\n\n?', "", m)
+if "android.permission.INTERNET" not in m:
+    m = m.replace("<application\n", '    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application\n', 1)
 m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<uses-feature android:name="android\.software\.leanback"[^>]*/>\n\n?', "", m)
 m = re.sub(r'[ \t]*<!-- AndroidTV support -->\n[ \t]*<category android:name="android\.intent\.category\.LEANBACK_LAUNCHER" />\n', "", m)
 if "android:allowBackup" not in m: m = m.replace("<application\n", '<application\n        android:allowBackup="false"\n', 1)
@@ -34,4 +35,12 @@ if "FLAG_SECURE" not in s:
     s = s.replace("import android.os.Bundle\n", "import android.os.Bundle\nimport android.view.WindowManager\n")
     s = s.replace("    enableEdgeToEdge()\n", "    if (!BuildConfig.DEBUG) {\n      window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)\n    }\n    enableEdgeToEdge()\n", 1)
     act.write_text(s)
+# Ikon install Android: artwork sama persis dengan logo di aplikasi, semua densitas.
+ICON_SRC = ROOT / "src-tauri/icons/android"
+for src in ICON_SRC.rglob("*.png"):
+    dst = A / "main/res" / src.relative_to(ICON_SRC)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+for xml in (A / "main/res").glob("mipmap-anydpi-v26/ic_launcher*.xml"):
+    xml.unlink()
 print("pengerasan Android selesai")
