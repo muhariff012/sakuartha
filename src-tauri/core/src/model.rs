@@ -175,6 +175,8 @@ pub struct Settings {
     pub profile_photo: String,
     pub last_account_id: Option<i64>, pub last_backup_at: Option<i64>,
     pub notify_enabled: bool, pub notify_backup_days: i64, pub notify_quota_pct: i64, pub notify_state: String,
+    /// Kurs tampilan USD: Rupiah per 1 USD (0 = belum pernah diambil online), tanggal & sumbernya.
+    pub fx_rate: f64, pub fx_updated_at: String, pub fx_source: String,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct LockInfo { pub enabled: bool, pub retry_after_ms: i64 }

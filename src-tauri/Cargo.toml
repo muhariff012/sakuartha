@@ -3,8 +3,8 @@ members = ["core"]
 
 [package]
 name = "keuangan"
-version = "0.1.1"
-description = "SakuArtha: pencatat keuangan pribadi 100% offline"
+version = "0.1.2"
+description = "SakuArtha: pencatat keuangan pribadi offline, kurs USD opsional online"
 edition = "2021"
 publish = false   # crate privat; lisensi proyek ditentukan pemilik
 
@@ -29,7 +29,9 @@ opt-level     = "z"
 lto           = true
 codegen-units = 1
 strip         = true
-panic         = "abort"   # karena itu perintah tidak boleh memakai unwrap()/expect()
+panic         = "abort"
+debuginfo     = 0
+incremental   = false   # karena itu perintah tidak boleh memakai unwrap()/expect()
 
 # Hanya build pengembangan/uji: PBKDF2 (100.000 iterasi) tanpa optimasi terlalu lambat. Tidak memengaruhi [profile.release].
 [profile.dev.package.keuangan-core]

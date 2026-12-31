@@ -36,6 +36,8 @@ impl Store {
             notify_backup_days: self.setting_int("notify_backup_days", 30)?,
             notify_quota_pct: self.setting_int("notify_quota_pct", 90)?,
             notify_state: self.setting_or("notify_state", "{}")?,
+            fx_rate: self.get_setting("fx_rate")?.and_then(|v| v.parse().ok()).unwrap_or(0.0),
+            fx_updated_at: self.setting_or("fx_updated_at", "")?, fx_source: self.setting_or("fx_source", "")?,
         })
     }
 
@@ -53,6 +55,15 @@ impl Store {
         let value = match i.key.as_str() {
             "theme" => { if !["system", "light", "dark"].contains(&v.as_str()) { return Err(AppError::validation("Tema tidak dikenal.")); } v }
             "locale" => { if !["id-ID", "en-US"].contains(&v.as_str()) { return Err(AppError::validation("Bahasa harus Bahasa Indonesia atau English.")); } v }
+            // Mata uang tampilan saja; data tetap Rupiah. USD wajib kurs online dari antarmuka.
+            "currency" => { if !["IDR", "USD"].contains(&v.as_str()) { return Err(AppError::validation("Mata uang harus Rupiah (IDR) atau Dollar AS (USD).")); } v }
+            "fx_rate" => {
+                let r: f64 = v.parse().map_err(|_| AppError::validation("Kurs tidak valid."))?;
+                if !(1_000.0..=100_000.0).contains(&r) { return Err(AppError::validation("Kurs USD/IDR di luar rentang wajar.")); }
+                r.to_string()
+            }
+            "fx_updated_at" => clean_text(&v, 40, "Tanggal kurs")?,
+            "fx_source" => clean_text(&v, 80, "Sumber kurs")?,
             "user_name" => clean_text(&v, 40, "Nama")?,
             // motto = motivasi / visi misi keuangan pribadi di halaman Profil.
             "motto" => clean_text(&v, 160, "Motivasi")?,

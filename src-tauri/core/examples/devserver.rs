@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use tiny_http::{Header, Method, Response, Server};
 
 // Sama dengan CSP di tauri.conf.json, kecuali connect-src 'self' karena shim uji memakai fetch same-origin sebagai pengganti IPC.
-const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 fn mime(p: &Path) -> &'static str {
     match p.extension().and_then(|e| e.to_str()) {
