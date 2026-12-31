@@ -2,7 +2,8 @@
   import './styles/responsive.css'; // lapisan desktop/mobile + animasi
   import './styles/redesign.css'; // redesain v0.1.1 ala referensi user
   import './styles/flowmint.css'; // pembaruan gaya FlowMint biru-hijau
-  import './styles/professional.css'; // polish profesional & rapi; dimuat paling akhir
+  import './styles/professional.css';
+  import './styles/simple.css'; // sederhana & jelas ala referensi, elemen original; paling akhir
   import { onMount } from 'svelte';
   import { friendly } from './lib/api.js';
   import { app, load } from './lib/state.svelte.js';

@@ -61,7 +61,7 @@
   let formError = $state('');
   let saving = $state(false);
 
-  let cameraInput, fileInput, errorSummary, formHeading;
+  let cameraInput = $state(), fileInput = $state(), errorSummary = $state(), formHeading = $state();
   let aborter = null;
   let runSeq = 0;
 

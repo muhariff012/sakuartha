@@ -3,7 +3,6 @@
   import Segmented from '../components/Segmented.svelte';
   import MonthNav from '../components/MonthNav.svelte';
   import LineChart from '../components/LineChart.svelte';
-  import BarChart from '../components/BarChart.svelte';
   import Donut from '../components/Donut.svelte';
   import CountUp from '../components/CountUp.svelte';
   import Tag from '../components/Tag.svelte';
@@ -62,7 +61,7 @@
   const scoreDelta = $derived(score && prevScore ? score.total - prevScore.total : null);
   const RING_C = 2 * Math.PI * 34;
 
-  const DONUT_COLORS = ['#01796F', '#5c6b66', '#02a08d', '#93a69e', '#b9cdc4', '#9fd8c3', '#5c6672'];
+  const DONUT_COLORS = ['#01796F', '#4f7d6b', '#02a08d', '#93a69e', '#b9cdc4', '#9fd8c3', '#9aa5a0'];
   const catItems = $derived.by(() => {
     const spent = categories.filter((c) => c.spent_month > 0).sort((a, b) => b.spent_month - a.spent_month);
     const top = spent.slice(0, 5).map((c, i) => ({ name: c.name, amount: c.spent_month, color: DONUT_COLORS[i] }));
@@ -84,15 +83,19 @@
 </script>
 
 <AppBar title="Wawasan" actions={[{ label: 'Unduh Excel', icon: 'file-down', onclick: exportExcel }]} />
-<main class="screen stack">
-  <div class="fm-greet rise" style="--d:0ms">
-    <p>Memahami uangmu membantu mengambil keputusan. Semua dihitung di perangkat ini, tanpa AI.</p>
-  </div>
+<main class="screen stack spending-screen">
+  <div class="spending-head rise" style="--d:0ms"><h1>Pengeluaran</h1><span>{label}</span></div>
   <Segmented label="Periode" bind:value={period} options={[{ value: 'mingguan', label: 'Mingguan' }, { value: 'bulanan', label: 'Bulanan' }, { value: 'tahunan', label: 'Tahunan' }]} />
   <MonthNav {label} prevLabel="{navWord} sebelumnya" nextLabel="{navWord} berikutnya" onprev={() => step(-1)} onnext={() => step(1)} />
   <p class="hint">Menampilkan periode <strong>{period}</strong>: {label}. Ringkasan, diagram, dan tombol Unduh Excel mengikuti periode ini.</p>
   {#if error}<Banner kind="danger" title="Data tidak bisa dimuat" role="alert">{error}</Banner>{/if}
   {#if report}
+    <section class="spending-hero rise" style="--d:60ms" aria-label="Ritme pengeluaran">
+      <span class="spending-hero__kicker">Ritme pengeluaranmu</span>
+      <strong>{rp(report.expense)}</strong>
+      <small>{label} · pemasukan {rp(report.income)}</small>
+      <LineChart series={chartSeries} label={chartLabel} />
+    </section>
     <!-- Skor kesehatan keuangan -->
     <section class="fm-health rise" style="--d:80ms" aria-label="Skor kesehatan keuangan">
       <div class="fm-health__main">
@@ -141,10 +144,6 @@
     {#if empty}
       <div class="list"><Empty title="Belum ada data" hint="Belum ada transaksi pada periode ini." /></div>
     {:else}
-      <section class="card fm-card rise" style="--d:260ms" aria-label="Batang pemasukan dan pengeluaran">
-        <div class="section"><h2 class="section__title">Pemasukan vs pengeluaran</h2></div>
-        <BarChart series={chartSeries} label={chartLabel} />
-      </section>
       <div class="fm-duo rise" style="--d:320ms">
         <section class="card fm-card" aria-label="Pengeluaran per kategori">
           <div class="section"><h2 class="section__title">Pengeluaran per kategori{period === 'bulanan' ? '' : ' (bulan ini)'}</h2></div>
@@ -167,10 +166,6 @@
           <button type="button" class="btn btn--ghost" onclick={() => go('/rencana')}>Buka tujuan tabungan<Icon name="chevron-right" size="icon--sm" /></button>
         </section>
       </div>
-      <section class="card fm-card rise" style="--d:380ms" aria-label="Diagram garis pemasukan dan pengeluaran">
-        <h2 class="section__title">Garis pemasukan vs pengeluaran</h2>
-        <LineChart series={chartSeries} label={chartLabel} />
-      </section>
       {#if wawasan.length}
         <section class="rise" style="--d:440ms" aria-label="Wawasan untukmu">
           <div class="section"><h2 class="section__title">Wawasan untukmu</h2></div>

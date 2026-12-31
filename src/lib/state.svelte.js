@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { rp, todayISO, setLocale } from './format.js';
+import { rp, todayISO, setLocale, setCurrency } from './format.js';
 import { sendSystemNotification } from './notify.js';
 
 /** Status global kecil: pengaturan, dompet (aktif + tersembunyi), snapshot darurat, kunci. */
@@ -21,6 +21,7 @@ export function applyLocale() {
   document.documentElement.lang = l;
   setLocale(l);
 }
+export function applyCurrency() { setCurrency(app.settings?.currency, app.settings?.fx_rate); }
 export function applyTheme() {
   const t = app.settings?.theme ?? 'system';
   if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
@@ -33,13 +34,13 @@ function applyBootstrap(b) {
 export async function load() {
   const b = await api.bootstrap();
   applyBootstrap(b); app.locked = b.lock.enabled; app.ready = true;
-  applyTheme(); applyLocale();
+  applyTheme(); applyLocale(); applyCurrency();
 }
 export async function refreshAccounts() {
   const b = await api.bootstrap();
   app.accounts = b.accounts; app.archivedAccounts = b.archived_accounts ?? []; app.snapshots = b.snapshots ?? [];
 }
-export async function setSetting(key, value) { app.settings = await api.setSetting(key, value); if (key === 'theme') applyTheme(); if (key === 'locale') applyLocale(); }
+export async function setSetting(key, value) { app.settings = await api.setSetting(key, value); if (key === 'theme') applyTheme(); if (key === 'locale') applyLocale(); if (['currency','fx_rate'].includes(key)) applyCurrency(); }
 export async function refreshLock() { const b = await api.bootstrap(); applyBootstrap(b); }
 
 /**

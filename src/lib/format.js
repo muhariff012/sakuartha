@@ -11,13 +11,26 @@ export function setLocale(locale) {
   compactNf = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
 }
 
+// Mata uang tampilan: data selalu tersimpan Rupiah (bilangan bulat). USD hanya
+// konversi tampilan memakai kurs terakhir yang diambil online atas permintaan
+// pengguna (Pengaturan > Mata uang); tanpa kurs valid tampilan tetap Rupiah.
+let CURRENCY = 'IDR', FX_RATE = 0; // FX_RATE = Rupiah per 1 USD
+export function setCurrency(currency, fxRate) {
+  CURRENCY = currency === 'USD' && Number(fxRate) > 0 ? 'USD' : 'IDR';
+  FX_RATE = Number(fxRate) || 0;
+}
+export const displayCurrency = () => CURRENCY;
+const usdNf = () => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function money(n) {
+  return CURRENCY === 'USD' ? usdNf().format(Math.abs(n) / FX_RATE) : `Rp${NB}${nf.format(Math.abs(n))}`;
+}
 export function rp(n, { sign = false } = {}) {
-  const s = `Rp${NB}${nf.format(Math.abs(n))}`;
+  const s = money(n);
   if (n < 0) return MINUS + s;
   return sign && n > 0 ? '+' + s : s;
 }
-export const signed = (kind, amount) => (kind === 'income' ? '+' : MINUS) + `Rp${NB}${nf.format(amount)}`;
-export const compact = (n) => compactNf.format(n);
+export const signed = (kind, amount) => (kind === 'income' ? '+' : MINUS) + money(amount);
+export const compact = (n) => (CURRENCY === 'USD' ? '$' + compactNf.format(n / FX_RATE) : compactNf.format(n));
 
 const pad = (n) => String(n).padStart(2, '0');
 export const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

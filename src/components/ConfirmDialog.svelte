@@ -1,6 +1,6 @@
 <script>
   import { ui, closeConfirm } from '../lib/ui.svelte.js';
-  let dlg;
+  let dlg = $state();
   $effect(() => {
     if (ui.confirm && dlg && !dlg.open) dlg.showModal();
     if (!ui.confirm && dlg?.open) dlg.close();

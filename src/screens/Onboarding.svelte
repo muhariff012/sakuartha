@@ -42,7 +42,7 @@
     <div class="stack-8"><div class="steps" role="img" aria-label="Langkah {step} dari {STEPS}">{#each Array.from({ length: STEPS }, (_, i) => i + 1) as n (n)}<span class:is-done={n <= step}></span>{/each}</div><span class="t-xs muted">Langkah {step} dari {STEPS}</span></div>
   {/if}
   {#if step === 1}
-    <div class="stack-8"><DompetArt class="ob-art" /><h1 class="t-xl">SakuArtha</h1><p class="muted">Pencatat keuangan pribadi yang bekerja tanpa internet. Semua data tersimpan di perangkat ini dan tidak dikirim ke mana pun.</p></div>
+    <div class="stack-8"><DompetArt class="ob-art" /><h1 class="t-xl">SakuArtha</h1><p class="muted">Pencatat keuangan pribadi yang bekerja offline. Semua data tersimpan di perangkat ini dan tidak dikirim ke mana pun; internet hanya dipakai bila kamu memilih tampilan Dollar AS untuk mengambil kurs.</p></div>
     <div class="list">{#each benefits as [icon, text] (text)}<div class="setting row--static"><span class="setting__icon"><Icon name={icon} /></span><span class="setting__text"><span class="setting__title">{text}</span></span></div>{/each}</div>
     <button type="button" class="btn btn--lg btn--block" onclick={() => (step = 2)} data-testid="ob-start">Mulai</button>
   {:else if step === 2}

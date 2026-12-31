@@ -12,6 +12,8 @@
   import { t, LANGUAGES } from '../lib/i18n.js';
   import { notifyPermission, requestNotifyPermission, sendSystemNotification } from '../lib/notify.js';
   import { saveText, saveBytes, stamp } from '../lib/files.js';
+  import { fetchUsdIdrRate } from '../lib/fx.js';
+  import { applyCurrency } from '../lib/state.svelte.js';
 
   let ratio = $state({ need: app.settings.ratio_need, want: app.settings.ratio_want, save: app.settings.ratio_save });
   let theme = $state(app.settings.theme), error = $state('');
@@ -25,6 +27,44 @@
   }
   async function changeTheme(v) { try { await setSetting('theme', v); } catch (e) { error = friendly(e); } }
   async function changeLanguage(v) { try { await setSetting('locale', v); language = v; bump(); } catch (e) { error = friendly(e); } }
+
+  // Mata uang tampilan: Rupiah bawaan. Memilih USD wajib online dulu (alert
+  // konfirmasi) agar kurs akurat; gagal mengambil kurs = tetap Rupiah.
+  let currency = $state(app.settings.currency === 'USD' ? 'USD' : 'IDR');
+  let fxDlg, fxBusy = $state(false), fxError = $state('');
+  async function applyRate() {
+    const { rate, date, source } = await fetchUsdIdrRate();
+    await setSetting('fx_rate', String(rate));
+    await setSetting('fx_updated_at', date);
+    await setSetting('fx_source', source);
+    applyCurrency(); bump();
+    toast(`${L.fxUpdated}: 1 USD = Rp${new Intl.NumberFormat(language).format(rate)} (${source}, ${date}).`);
+  }
+  async function changeCurrency(v) {
+    fxError = '';
+    if (v === 'IDR') {
+      try { await setSetting('currency', 'IDR'); currency = 'IDR'; applyCurrency(); bump(); }
+      catch (e) { currency = app.settings.currency; fxError = friendly(e); }
+      return;
+    }
+    currency = app.settings.currency === 'USD' ? 'USD' : 'IDR'; // belum berubah sampai kurs berhasil
+    fxDlg?.showModal();
+  }
+  async function confirmUsdOnline() {
+    fxBusy = true; fxError = '';
+    try {
+      await applyRate();
+      await setSetting('currency', 'USD');
+      currency = 'USD'; applyCurrency(); bump();
+      fxDlg?.close();
+    } catch { fxError = L.fxFailed; }
+    finally { fxBusy = false; }
+  }
+  async function refreshRate() {
+    fxBusy = true; fxError = '';
+    try { await applyRate(); } catch { fxError = L.fxFailed; }
+    finally { fxBusy = false; }
+  }
 
   // Notifikasi lokal opt-in (default mati). Izin hanya diminta saat pengguna menyalakan.
   let notifyOn = $state(app.settings.notify_enabled);
@@ -156,7 +196,7 @@
   <section class="stack-8">
     <div class="section"><h2 class="section__title">{L.general}</h2></div>
     <div class="list">
-      <div class="setting row--static"><span class="setting__icon"><Icon name="cash" /></span><span class="setting__text"><span class="setting__title">{L.currency}</span><span class="setting__desc">Rupiah (IDR)</span></span></div>
+      <div class="setting row--static"><span class="setting__icon"><Icon name="cash" /></span><span class="setting__text"><span class="setting__title">{L.currency}</span><span class="setting__desc">{currency === 'USD' ? L.currencyUsd : L.currencyIdr}</span></span></div>
       <button type="button" class="setting" onclick={() => openSheet('pin')}>
         <span class="setting__icon"><Icon name="lock" /></span>
         <span class="setting__text">
@@ -171,6 +211,19 @@
         <span class="setting__trail"><Icon name="chevron-right" /></span>
       </button>
     </div>
+    <Segmented label={L.currency} bind:value={currency} onchange={changeCurrency}
+      options={[{ value: 'IDR', label: L.currencyIdr }, { value: 'USD', label: L.currencyUsd }]} />
+    <p class="hint">{L.currencyHint}</p>
+    {#if app.settings.fx_rate > 0}
+      <p class="hint" data-testid="fx-rate">{L.fxRate}: 1 USD = Rp{new Intl.NumberFormat(language).format(app.settings.fx_rate)}
+        · {L.fxSource}: {app.settings.fx_source} · {app.settings.fx_updated_at}</p>
+    {/if}
+    {#if currency === 'USD'}
+      <button type="button" class="btn btn--secondary" disabled={fxBusy} onclick={refreshRate} data-testid="fx-refresh">
+        <Icon name="repeat" size="icon--sm" />{fxBusy ? L.fxFetching : L.fxRefresh}
+      </button>
+    {/if}
+    {#if fxError}<div class="err" role="alert"><Icon name="alert" size="icon--sm" />{fxError}</div>{/if}
   </section>
   <section class="stack-8" aria-label={L.reset}>
     <div class="section"><h2 class="section__title">{L.reset}</h2></div>
@@ -178,6 +231,19 @@
     <button type="button" class="btn btn--danger btn--block" onclick={openReset} data-testid="open-reset"><Icon name="trash" size="icon--sm" />{L.resetAll}</button>
   </section>
 </main>
+
+<dialog class="dialog" bind:this={fxDlg} aria-labelledby="fx-title" data-testid="fx-online-dialog"
+  oncancel={(e) => { e.preventDefault(); if (!fxBusy) fxDlg?.close(); }}>
+  <h2 class="dialog__title" id="fx-title">{L.fxOnlineTitle}</h2>
+  <p class="muted">{L.fxOnlineBody}</p>
+  {#if fxError}<div class="err" role="alert"><Icon name="alert" size="icon--sm" />{fxError}</div>{/if}
+  <div class="dialog__actions">
+    <button type="button" class="btn btn--secondary" disabled={fxBusy} onclick={() => fxDlg?.close()}>{L.fxCancel}</button>
+    <button type="button" class="btn" disabled={fxBusy} aria-busy={fxBusy} onclick={confirmUsdOnline} data-testid="fx-confirm">
+      {fxBusy ? L.fxFetching : L.fxOnlineOk}
+    </button>
+  </div>
+</dialog>
 
 <dialog class="dialog reset-dialog" bind:this={resetDlg} aria-labelledby="reset-title"
   oncancel={(e) => { e.preventDefault(); closeReset(); }}>

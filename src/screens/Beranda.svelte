@@ -71,7 +71,7 @@
   const billsDue = $derived(bills.filter((b) => b.last_paid_month !== thisMonth()).length);
 
   // Donut kategori: turunan biru-hijau saja, bukan pelangi.
-  const DONUT_COLORS = ['#01796F', '#5c6b66', '#02a08d', '#93a69e', '#b9cdc4', '#9fd8c3', '#5c6672'];
+  const DONUT_COLORS = ['#01796F', '#4f7d6b', '#02a08d', '#93a69e', '#b9cdc4', '#9fd8c3', '#9aa5a0'];
   const catItems = $derived.by(() => {
     const spent = categories.filter((c) => c.spent_month > 0).sort((a, b) => b.spent_month - a.spent_month);
     if (spent.length) {
@@ -81,7 +81,7 @@
       return top;
     }
     if (home?.quotas) return [
-      { name: 'Kebutuhan', amount: home.quotas.need.used, color: '#5c6b66' },
+      { name: 'Kebutuhan', amount: home.quotas.need.used, color: '#4f7d6b' },
       { name: 'Keinginan', amount: home.quotas.want.used, color: '#02a08d' },
     ].filter((i) => i.amount > 0);
     return [];
@@ -99,14 +99,6 @@
     }, (n) => rp(n))[0];
   });
 
-  const quick = [
-    { icon: 'list', title: 'Riwayat transaksi', sub: 'Cari dan saring semua catatanmu', onclick: () => go('/riwayat') },
-    { icon: 'piggy', title: 'Tujuan tabungan', sub: 'Target, setoran, dan ayam celengan', onclick: () => go('/rencana') },
-    { icon: 'calendar', title: 'Kalender tabungan', sub: 'Lihat setoran per tanggal', onclick: () => go('/rencana') },
-    { icon: 'chart', title: 'Wawasan', sub: 'Skor kesehatan dan grafik keuanganmu', onclick: () => go('/laporan') },
-    { icon: 'bell', title: 'Pengingat', sub: 'Tagihan, kuota, dan cadangan', onclick: () => go('/lainnya/pengaturan') },
-    { icon: 'download', title: 'Backup', sub: 'Cadangkan dan pulihkan data', onclick: () => go('/lainnya/cadangan') },
-  ];
 </script>
 
 <main class="screen stack home-screen">
@@ -124,27 +116,18 @@
       </button>
     </span>
   </header>
-  <div class="fm-greet rise" style="--d:60ms">
-    <h1>{greet}{name ? `, ${name}` : ''}</h1>
-    <p>{app.settings.motto?.trim() || 'Uangmu lebih rapi setiap hari. Semua offline di perangkat ini.'}</p>
-  </div>
+  <div class="fm-greet fm-greet--compact rise" style="--d:60ms"><h1>{greet}{name ? `, ${name}` : ''}</h1></div>
 
   {#if error}<Banner kind="danger" title="Data tidak bisa dimuat" role="alert">{error}</Banner>{/if}
   {#if home}
     <!-- Kartu saldo gradasi hijau + sparkline + dompet animasi -->
     <section class="fm-balance rise" style="--d:120ms" aria-label="Saldo semua dompet">
       <div class="fm-balance__main">
-        <span class="fm-balance__label">Saldo semua dompet</span>
+        <span class="fm-balance__label">Saldo tersedia</span><span class="fm-balance__month">{monthLabel(month)}</span>
         <span class="fm-balance__amount" data-testid="balance"><CountUp value={home.total_balance} /></span>
-        {#if changePct !== null}
-          <span class="fm-balance__change" class:is-down={changePct < 0}>
-            <Icon name={changePct >= 0 ? 'up' : 'down'} size="icon--sm" />
-            {rp(home.net, { sign: true })} arus kas {monthLabel(month)}
-          </span>
-        {/if}
-        {#if home.saved_this_month > 0}<span class="fm-balance__saved">Disisihkan ke tujuan bulan ini: {rp(home.saved_this_month)}</span>{/if}
       </div>
       <DompetArt class="fm-balance__art" />
+      <div class="fm-balance__metrics"><span><small>Pemasukan</small><strong>{rp(home.income)}</strong></span><span><small>Pengeluaran</small><strong>{rp(home.expense)}</strong></span></div>
       {#if spark}
         <svg class="fm-spark" viewBox="0 0 260 48" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -158,6 +141,15 @@
         </svg>
       {/if}
     </section>
+
+    <div class="simple-duo rise" style="--d:160ms">
+      <button type="button" class="simple-card simple-card--spend" onclick={() => go('/riwayat')}>
+        <span>Pengeluaran <i>↗</i></span><strong>{rp(home.expense)}</strong><small>{monthLabel(month)}</small><em class="simple-spark" aria-hidden="true"></em>
+      </button>
+      <button type="button" class="simple-card simple-card--save" onclick={() => go('/rencana')}>
+        <span>Tabungan <i>↗</i></span><strong>{rp(home.saved_this_month)}</strong><small>Disisihkan bulan ini</small><em class="simple-progress" aria-hidden="true"><b style="width:{home.quotas?.save.limit ? Math.min(100,(home.saved_this_month/home.quotas.save.limit)*100) : 0}%"></b></em>
+      </button>
+    </div>
 
     {#if home.notices.length}
       <section class="stack-8" aria-label="Pengingat">
@@ -182,6 +174,15 @@
         {negativeWallets.map((a) => `${a.name} ${rp(a.balance)}`).join('; ')}. Biasanya karena pemasukan atau saldo awal belum dicatat — periksa di Lainnya → Dompet.
       </Banner>
     {/if}
+
+    <section class="home-recent rise" style="--d:540ms">
+      <div class="section"><h2 class="section__title">Transaksi terbaru</h2>{#if home.recent.length}<button type="button" class="btn btn--ghost" onclick={() => go('/riwayat')}>Lihat semua</button>{/if}</div>
+      {#if home.recent.length}
+        <div class="list">{#each home.recent as tx (tx.id)}<TxRow {tx} onclick={() => openSheet('aksi', { tx })} />{/each}</div>
+      {:else}
+        <div class="list"><Empty title="Belum ada transaksi" hint="Catat pengeluaran atau pemasukan pertamamu; ringkasan akan muncul di sini." action="Catat transaksi" onaction={() => openSheet('catat')} /></div>
+      {/if}
+    </section>
 
     <!-- Arus kas bulan ini -->
     <section class="card fm-card rise" style="--d:180ms" aria-label="Arus kas {monthLabel(month)}">
@@ -218,7 +219,7 @@
         </svg>
         <div class="between t-xs muted"><span><i class="sw sw--in"></i>Pemasukan</span><span><i class="sw sw--out"></i>Pengeluaran</span></div>
       {/if}
-      <p class="hint">Selisih = pemasukan dikurangi pengeluaran. Setoran tabungan tidak dihitung pengeluaran.</p>
+      
     </section>
 
     <!-- Wawasan lokal, bukan AI -->
@@ -234,75 +235,18 @@
       </button>
     {/if}
 
-    <!-- Tagihan mendatang + kategori berdampingan -->
-    <div class="fm-duo rise" style="--d:300ms">
-      <section class="card fm-card" aria-label="Tagihan mendatang">
-        <div class="section"><h2 class="section__title">Tagihan mendatang</h2><button type="button" class="btn btn--ghost" onclick={() => go('/rencana')}>Lihat semua</button></div>
-        {#if upcoming.length}
-          <ul class="fm-bills">
-            {#each upcoming as b (b.id)}
-              <li><span class="fm-bills__icon"><Icon name="calendar" size="icon--sm" /></span>
-                <span class="fm-bills__text"><span class="fm-bills__name">{b.name}</span><span class="fm-bills__when">{b.when}</span></span>
-                <span class="fm-bills__amount">{compact(b.amount)}</span></li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="hint">Tidak ada tagihan belum lunas bulan ini. Bagus!</p>
-        {/if}
-      </section>
-      <section class="card fm-card" aria-label="Pengeluaran per kategori">
-        <div class="section"><h2 class="section__title">Pengeluaran per kategori</h2></div>
-        {#if catItems.length}
-          <Donut items={catItems} centerValue={compact(catItems.reduce((a, i) => a + i.amount, 0))} centerLabel="total"
-                 label="Pengeluaran per kategori: {catItems.map((i) => `${i.name} ${rp(i.amount)}`).join(', ')}" />
-        {:else}
-          <p class="hint">Belum ada pengeluaran berkategori bulan ini.</p>
-        {/if}
-      </section>
-    </div>
-
     <!-- Kuota 50/30/20 tetap mudah ditemukan -->
     <section class="card fm-card rise" style="--d:360ms" aria-label="Kuota anggaran">
       <div class="section"><h2 class="section__title">Kuota {app.settings.ratio_need}/{app.settings.ratio_want}/{app.settings.ratio_save} · {monthLabel(month)}</h2><button type="button" class="btn btn--ghost" onclick={() => go('/lainnya/pengaturan')}>Ubah rasio</button></div>
       {#if home.quotas}
         <div class="list fm-quota-list" data-testid="quotas"><Quota bucket="need" q={home.quotas.need} /><Quota bucket="want" q={home.quotas.want} /><Quota bucket="save" q={home.quotas.save} /></div>
-        <p class="hint">
-          Kuota dihitung dari pemasukan {monthLabel(month)} ({rp(home.quotas.income_base)}).
-          Kebutuhan &amp; Keinginan berkurang oleh pengeluaran; <strong>Tabungan terisi oleh setoran tujuan</strong> di Rencana, yang mengurangi saldo dompet sumber.
-          <button type="button" class="btn btn--ghost" onclick={() => learn('tabungan-tujuan')}>Pelajari</button>
-        </p>
+        <p class="hint">Dari pemasukan {rp(home.quotas.income_base)}. <button type="button" class="btn btn--ghost" onclick={() => learn('tabungan-tujuan')}>Pelajari</button></p>
       {:else}
         <p>Belum ada pemasukan di {monthLabel(month)}. Catat pemasukan pertama agar kuota Kebutuhan, Keinginan, dan Tabungan bisa dihitung dari pendapatanmu.</p>
         <button type="button" class="btn" onclick={() => openSheet('catat', { initialKind: 'income' })}><Icon name="plus" size="icon--sm" />Catat pemasukan</button>
       {/if}
     </section>
 
-    <div class="fm-cta rise" style="--d:420ms">
-      <button type="button" class="btn btn--block fm-cta__plan" onclick={() => go('/rencana')}>Rencanakan bulan ini<Icon name="chevron-right" size="icon--sm" /></button>
-      <button type="button" class="btn btn--secondary btn--block" data-testid="scan-struk" onclick={() => openSheet('scan')}><Icon name="camera" size="icon--sm" />Scan struk</button>
-    </div>
-
-    <section class="rise" style="--d:480ms">
-      <div class="section"><h2 class="section__title">Akses cepat</h2></div>
-      <div class="quick-list">
-        {#each quick as q (q.title)}
-          <button type="button" class="quick-row" onclick={q.onclick}>
-            <span class="quick-row__icon"><Icon name={q.icon} /></span>
-            <span class="quick-row__text"><span class="quick-row__title">{q.title}</span><span class="quick-row__sub">{q.sub}</span></span>
-            <span class="quick-row__chev"><Icon name="chevron-right" /></span>
-          </button>
-        {/each}
-      </div>
-    </section>
-
-    <section class="home-recent rise" style="--d:540ms">
-      <div class="section"><h2 class="section__title">Transaksi terbaru</h2>{#if home.recent.length}<button type="button" class="btn btn--ghost" onclick={() => go('/riwayat')}>Lihat semua</button>{/if}</div>
-      {#if home.recent.length}
-        <div class="list">{#each home.recent as tx (tx.id)}<TxRow {tx} onclick={() => openSheet('aksi', { tx })} />{/each}</div>
-      {:else}
-        <div class="list"><Empty title="Belum ada transaksi" hint="Catat pengeluaran atau pemasukan pertamamu; ringkasan akan muncul di sini." action="Catat transaksi" onaction={() => openSheet('catat')} /></div>
-      {/if}
-    </section>
   {/if}
 </main>
 
@@ -312,7 +256,7 @@
   .notice-btn .banner__text { flex: 1; }
   .notice-btn:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   .sw { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-  .sw--in { background: var(--color-save); } .sw--out { background: #5c6b66; }
+  .sw--in { background: var(--color-save); } .sw--out { background: #4f7d6b; }
   .fm-top__actions { display: inline-flex; align-items: center; gap: var(--space-8); }
   .fm-avatar { width: 40px; height: 40px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
     border: 2px solid var(--color-accent-soft); background: var(--color-accent-soft); color: var(--color-accent);
