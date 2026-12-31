@@ -3,7 +3,7 @@ members = ["core"]
 
 [package]
 name = "keuangan"
-version = "0.1.2"
+version = "0.1.3"
 description = "SakuArtha: pencatat keuangan pribadi offline, kurs USD opsional online"
 edition = "2021"
 publish = false   # crate privat; lisensi proyek ditentukan pemilik

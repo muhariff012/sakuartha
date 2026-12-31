@@ -48,7 +48,7 @@ Repo > **Releases**: the newest release is already published automatically once 
 Note: APK provenance attestation (`gh attestation verify`) is only available on public repos.
 
 ## 7. Updating the version
-Change `version` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` (pencil icon on the GitHub web), then upload/commit to `main` again with the **same key**; the release builds and publishes automatically. Users just install the new APK over the old one; their data stays.
+Change `version` in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `src-tauri/core/Cargo.toml`, then refresh `src-tauri/Cargo.lock` and update `.github/release-notes.md` (pencil icon on the GitHub web), then upload/commit to `main` again with the **same key**; the release builds and publishes automatically. Users just install the new APK over the old one; their data stays.
 
 ## Windows installer (.exe)
 Built automatically by the Release workflow and attached to the same published release as the APK. The installer is unsigned, so SmartScreen will warn (that is normal).

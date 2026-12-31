@@ -1,6 +1,6 @@
 [package]
 name = "keuangan-core"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 publish = false
 description = "Logika data SakuArtha: SQLite lokal, tanpa Tauri dan tanpa jaringan"

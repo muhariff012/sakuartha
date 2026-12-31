@@ -162,6 +162,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: apk-rilis, path: release }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -196,5 +198,5 @@ jobs:
             exit 1
           fi
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "SakuArtha v$VERSION" --generate-notes
+            --target "$GITHUB_SHA" --title "SakuArtha v$VERSION" --notes-file .github/release-notes.md
           echo "Release terbit: $(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
