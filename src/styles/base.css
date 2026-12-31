@@ -1,0 +1,128 @@
+/* base.css: font lokal, reset, tipografi, ikon, dan shell aplikasi.
+   Tidak ada sumber jaringan. Hanya opacity/transform yang boleh dianimasikan. */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block; /* berkas lokal: muncul dalam hitungan milidetik, tanpa lompatan layout */
+  src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  height: 100%;
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--fw-base) var(--fs-base) / var(--lh-base) var(--font-sans);
+  font-synthesis: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+button, a, input, select, summary, label, [role="button"] { touch-action: manipulation; }
+
+/* Fokus terlihat: cincin 2px aksen (kontras 3:1 terverifikasi di tokens.json) */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Tipografi: skala dari tokens.json */
+.t-xs      { font: var(--fw-xs)      var(--fs-xs)      / var(--lh-xs)      var(--font-sans); }
+.t-sm      { font: var(--fw-sm)      var(--fs-sm)      / var(--lh-sm)      var(--font-sans); }
+.t-base    { font: var(--fw-base)    var(--fs-base)    / var(--lh-base)    var(--font-sans); }
+.t-lg      { font: var(--fw-lg)      var(--fs-lg)      / var(--lh-lg)      var(--font-sans); }
+.t-xl      { font: var(--fw-xl)      var(--fs-xl)      / var(--lh-xl)      var(--font-sans); }
+.t-display { font: var(--fw-display) var(--fs-display) / var(--lh-display) var(--font-sans); }
+.muted     { color: var(--color-text-muted); }
+.truncate  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Uang: angka rata (tabular) agar kolom sejajar; tanda +/− selalu ada di teks, bukan hanya warna */
+.money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap; }
+.money--income  { color: var(--color-income); }
+.money--expense { color: var(--color-expense); }
+
+/* Ikon: sprite lokal disisipkan sekali di index.html; gaya garis diatur di sini */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 24px; height: 24px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.icon--sm { width: 20px; height: 20px; }
+.icon--lg { width: 32px; height: 32px; }
+
+/* Utilitas tata letak. grid-auto-rows: max-content mencegah anak ber-overflow:hidden (kartu, daftar, statistik) runtuh jadi tinggi 0 di dalam grid yang menggulir. */
+.stack     { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-16); }
+.stack-8   { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-8); }
+.stack-12  { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-12); }
+.stack-24  { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-24); }
+.between   { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.grow      { flex: 1; min-width: 0; }
+
+/* Shell: app bar + isi + navigasi bawah. Inset layar muncul sebagai padding, bukan angka tetap. */
+.app {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--inset-left) var(--inset-right);
+  background: var(--color-bg);
+  -webkit-user-select: none; user-select: none;
+}
+.app input, .app textarea, .selectable { -webkit-user-select: text; user-select: text; }
+
+.app-bar {
+  flex: none;
+  display: flex; align-items: center; gap: var(--space-4);
+  min-height: calc(var(--appbar-h) + var(--inset-top));
+  padding: var(--inset-top) var(--space-4) 0 var(--screen-pad);
+}
+.app-bar--back { padding-left: var(--space-4); }
+.app-bar__title {
+  flex: 1; min-width: 0;
+  font: var(--fw-lg) var(--fs-lg) / var(--lh-lg) var(--font-sans);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.screen {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-8) var(--screen-pad) calc(var(--fab) + var(--space-32)); /* ruang agar baris terakhir tidak tertutup FAB */
+}
+/* layar bertumpu pada atas tanpa app bar (onboarding dengan langkah) */
+.screen--top { padding-top: calc(var(--inset-top) + var(--space-16)); padding-bottom: calc(var(--inset-bottom) + var(--space-24)); }
+
+/* layar tanpa app bar / nav (kunci PIN): isi di tengah dan tetap menghormati poni + bilah gestur */
+.screen--plain {
+  display: grid; align-content: center;
+  padding-top: calc(var(--inset-top) + var(--space-24));
+  padding-bottom: calc(var(--inset-bottom) + var(--space-24));
+}
+
+@media (min-width: 600px) {
+  .app { border-inline: 1px solid var(--color-border); }
+}
+
+/* Hemat daya: hormati preferensi gerak. Animasi perpindahan ada di responsive.css. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
