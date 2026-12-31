@@ -1,5 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Report a security vulnerability (private)
-    url: https://github.com/muhariff012/sakuartha/security/advisories/new
-    about: Do not report security vulnerabilities as public issues.
